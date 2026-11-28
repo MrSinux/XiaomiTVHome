@@ -29,6 +29,30 @@ network. No pairing code is needed: the first `adb connect <tv-ip>:5555` shows "
 on the TV, and "Always allow from this computer" makes later connections silent. While the TV is
 off or in standby it drops off the network, so adb can't reach it.
 
+## Standby and waking
+
+Standby is a real suspend: the CPU stops and Wi-Fi goes off, so adb can put the TV to sleep but
+can't wake it. The remote's power button does.
+
+On a wake, Android counts the screen as on well before there's a picture. From the kernel log
+(`adb logcat -b kernel`) on two wakes, timed from the kernel's late resume, which lines up with
+Android's "Waking up":
+
+| Step | Kernel log line | Wake at 22:42 | Wake at 23:31 |
+| --- | --- | --- | --- |
+| Panel power on | `lcd: lcd_power_ctrl: 1` | +67 ms | +16 ms |
+| Backlight on | `bl: backlight power on` | +430 ms | +379 ms |
+| Picture back | `lcd: lcd_screen_restore` | +501 ms | +450 ms |
+
+Android itself unblocks the screen about 0.1 to 0.15 s after waking (`DisplayPowerController:
+Unblocked screen on after 112 ms`), and sends `SCREEN_ON` sooner still. So anything started on
+`SCREEN_ON` runs for about a third of a second before the panel shows it. TV Home's intro is armed
+black at screen off, waits for the display to be on, then holds black for 0.9 s, so the mark
+appears about half a second after the picture is back.
+
+Compare times within one log: after a suspend, the kernel log's timestamps can be off by up to
+half a second against the main log's.
+
 ## Packages that must stay
 
 - `com.mitv.overseaservice`: despite the name, it reconnects the Bluetooth remote after standby.
