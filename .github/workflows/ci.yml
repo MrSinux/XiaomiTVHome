@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    name: Build the TV Home APK and check the scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Check the debloat scripts parse
+        run: |
+          bash -n debloat/disable.sh
+          bash -n debloat/restore.sh
+          # Every line of the list is a bare package name or a comment.
+          ! sed -e 's/#.*//' -e 's/[[:space:]]//g' debloat/debloat.txt | grep -v -E '^$|^[A-Za-z0-9_.]+$'
+
+      - name: Make sure Android platform 34 and build-tools 34 are installed
+        run: |
+          if [ ! -f "$ANDROID_HOME/platforms/android-34/android.jar" ] || [ ! -d "$ANDROID_HOME/build-tools/34.0.0" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          fi
+
+      - name: Build (signed with a throwaway key)
+        run: |
+          SDK_PLATFORM="$ANDROID_HOME/platforms/android-34/android.jar" \
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0" \
+          bash launcher/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tv-home-apk
+          path: launcher/build/home.apk
