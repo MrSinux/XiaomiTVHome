@@ -2,7 +2,8 @@
 
 The home screen half of [Xiaomi TV Home](../README.md): package `com.sinux.tvhome`, plain Java on
 framework APIs only, about 30 KB, no network permission and no background services. It plays a
-short SINUX intro whenever the TV is turned on, from cold or from standby (any key skips it).
+SINUX intro whenever the TV is turned on, from cold or from standby, once the panel has lit (any
+key skips it).
 
 ## Build (no Gradle)
 
@@ -26,6 +27,7 @@ adb shell am start -n com.sinux.tvhome/.HomeActivity          # try it first, wi
 adb shell pm disable-user --user 0 com.google.android.tungsten.setupwraith
 adb shell pm disable-user --user 0 com.google.android.apps.tv.launcherx
 adb shell cmd package set-home-activity --user 0 com.sinux.tvhome/.HomeActivity
+adb shell appops set com.sinux.tvhome SYSTEM_ALERT_WINDOW allow          # optional: intro over any app
 ```
 
 Order matters on Google TV 14, and the saved Wi-Fi must not belong to the setup wizard first:

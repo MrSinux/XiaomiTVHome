@@ -56,6 +56,17 @@ app's colour.
 calm: no recommendations, but the screen still reacts as you move. The colour per app sits in the
 `DOCK` table.
 
+**The intro waits for the panel.** Android reports the screen on well before this TV shows a
+picture: the backlight and the panel's own restore come about half a second later. So the intro is
+armed black at screen off, holds black once the screen is on, and only then plays, on a clock that
+moves per drawn frame rather than per millisecond. Starting it on the screen-on broadcast, as 1.3
+did, meant most of it played to a dark panel.
+
+**The intro gets its own window when allowed.** With "display over other apps" (granted over adb)
+it plays over whatever the TV wakes into, not only the home screen. That window exists from screen
+off until the intro ends, takes the remote's keys while it's up, and removes itself after at most a
+few seconds even if something goes wrong.
+
 **No network permission.** The launcher can't phone home, show ads or fetch artwork. Weather or
 photo wallpapers, if added, would come as an optional add-on rather than in the launcher itself.
 

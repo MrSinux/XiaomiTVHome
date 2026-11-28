@@ -25,11 +25,11 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
@@ -80,10 +80,10 @@ public class HomeActivity extends Activity {
     private String lastFocusPkg;
     private boolean rowTwo, resumed;
     private BroadcastReceiver tick, screen;
-    private View intro, introLine;
-    private TextView introMark;
-    private boolean introPlaying;
-    boolean sawScreenOff;
+    /** The intro inside the home screen (cold start, and waking when it can't draw over apps), and
+     *  the one in its own window over every app, armed while the screen is off. */
+    private Intro intro, overlay;
+    private boolean pausedAsleep;
 
     private int px(float design) {
         return Math.round(design * s);
@@ -117,7 +117,8 @@ public class HomeActivity extends Activity {
         mlp.bottomMargin = px(26);
         root.addView(mark, mlp);
 
-        buildIntro(root);
+        intro = new Intro(this, s, v -> v.setVisibility(View.GONE));
+        root.addView(intro, new FrameLayout.LayoutParams(-1, -1));
 
         setContentView(root);
         loadApps(true);
@@ -130,11 +131,19 @@ public class HomeActivity extends Activity {
         sf.addAction(Intent.ACTION_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(screen, sf, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(screen, sf);
-        playIntro("start");
+        PowerManager power = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        intro.arm(power == null || power.isInteractive() ? Intro.HOLD_START : Intro.HOLD_WAKE, "start");
+        Log.i(Intro.TAG, "intro: over other apps on wake: "
+                + (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this) ? "allowed" : "not allowed"));
     }
 
     @Override
     protected void onDestroy() {
+        if (overlay != null) {
+            overlay.remove();
+            overlay = null;
+        }
+        intro.remove();
         if (screen != null) {
             try {
                 unregisterReceiver(screen);
@@ -147,75 +156,33 @@ public class HomeActivity extends Activity {
 
     // ---------------------------------------------------------------- intro
 
-    /** The SINUX intro: the mark fades and scales in over a line that grows under it, then the
-     *  whole overlay fades to the home screen. About 1.6 s; any key skips it. */
-    private void buildIntro(FrameLayout root) {
-        FrameLayout overlay = new FrameLayout(this);
-        overlay.setBackgroundColor(0xFF070A12);
-        overlay.setClickable(true);
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setGravity(Gravity.CENTER_HORIZONTAL);
-        introMark = text("SINUX", 46, 0xFFFFFFFF, Typeface.create("sans-serif", Typeface.BOLD), .5f);
-        col.addView(introMark);
-        introLine = new View(this);
-        introLine.setBackgroundColor(0xFF9AA3B5);
-        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(px(180), Math.max(1, px(2)));
-        llp.topMargin = px(18);
-        col.addView(introLine, llp);
-        overlay.addView(col, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
-        overlay.setVisibility(View.GONE);
-        root.addView(overlay, new FrameLayout.LayoutParams(-1, -1));
-        intro = overlay;
-    }
-
-    private void playIntro(String why) {
-        if (intro == null) return;
-        android.util.Log.i("TVHome", "intro: " + why);
-        intro.animate().cancel();
-        introMark.animate().cancel();
-        introLine.animate().cancel();
-        intro.setAlpha(1f);
-        intro.setVisibility(View.VISIBLE);
-        introMark.setAlpha(0f);
-        introMark.setScaleX(.92f);
-        introMark.setScaleY(.92f);
-        introLine.setScaleX(0f);
-        introPlaying = true;
-        DecelerateInterpolator ease = new DecelerateInterpolator();
-        introMark.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(80).setDuration(520)
-                .setInterpolator(ease).start();
-        introLine.animate().scaleX(1f).setStartDelay(320).setDuration(460).setInterpolator(ease).start();
-        intro.animate().alpha(0f).setStartDelay(1250).setDuration(380).withEndAction(this::endIntro).start();
-    }
-
-    private void skipIntro() {
-        intro.animate().cancel();
-        introMark.animate().cancel();
-        introLine.animate().cancel();
-        intro.animate().alpha(0f).setStartDelay(0).setDuration(140).withEndAction(this::endIntro).start();
-    }
-
-    private void endIntro() {
-        intro.setVisibility(View.GONE);
-        introPlaying = false;
-    }
-
-    /** Screen on after a screen off: replay the intro if the home screen is what comes back. */
-    void onScreenOn() {
-        if (resumed && sawScreenOff) {
-            sawScreenOff = false;
-            playIntro("wake");
+    /** Screen off: arm the intro so the first picture after waking is black. With the "display over
+     *  other apps" permission it plays over whatever app the TV wakes into; without it, inside the
+     *  home screen, when the home screen is what the TV went to standby on. */
+    void onScreenOff() {
+        if (overlay == null) overlay = Intro.overApps(this, s, this::overlayDone);
+        if (overlay != null) {
+            intro.remove();
+            overlay.arm(Intro.HOLD_WAKE, "wake, over any app");
+        } else if (resumed || pausedAsleep) {
+            intro.arm(Intro.HOLD_WAKE, "wake, home screen");
         }
+    }
+
+    void onScreenOn() {
+        if (overlay != null) overlay.wake();
+        intro.wake();
+    }
+
+    private void overlayDone(Intro v) {
+        v.remove();
+        if (overlay == v) overlay = null;
     }
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
-        // While the intro plays, any key skips it and goes no further.
-        if (introPlaying) {
-            if (e.getAction() == KeyEvent.ACTION_DOWN) skipIntro();
-            return true;
-        }
+        // While the intro is up, a key skips it and goes no further.
+        if (intro.key(e)) return true;
         return super.dispatchKeyEvent(e);
     }
 
@@ -573,20 +540,16 @@ public class HomeActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(tick, f, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(tick, f);
         loadApps(false);
-        // Back in front after the screen went off: the TV woke up on the home screen.
-        if (sawScreenOff) {
-            PowerManager power = (PowerManager) getSystemService(Context.POWER_SERVICE);
-            if (power == null || power.isInteractive()) {
-                sawScreenOff = false;
-                playIntro("wake");
-            }
-        }
+        pausedAsleep = false;
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         resumed = false;
+        // Paused because the TV is going to standby, so the home screen is what it wakes up on.
+        PowerManager power = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        pausedAsleep = power != null && !power.isInteractive();
         if (tick != null) {
             try {
                 unregisterReceiver(tick);
@@ -634,7 +597,7 @@ public class HomeActivity extends Activity {
         if (rowTwo && !dockTiles.isEmpty()) dockTiles.get(0).requestFocus();
     }
 
-    /** Screen off and on, to replay the intro when the TV wakes from standby. */
+    /** Screen off and on, to arm the intro and play it when the TV wakes from standby. */
     static final class ScreenReceiver extends BroadcastReceiver {
         private final HomeActivity home;
 
@@ -644,7 +607,7 @@ public class HomeActivity extends Activity {
 
         @Override
         public void onReceive(Context c, Intent i) {
-            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) home.sawScreenOff = true;
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) home.onScreenOff();
             else if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) home.onScreenOn();
         }
     }

@@ -70,7 +70,7 @@ TV Home borrows the parts people liked most in community TV launchers, and leave
 - Inputs, Wi-Fi and Settings buttons. Inputs lists Live TV and the TV's HDMI ports (from `TvInputManager`) and tunes them through the Live TV app.
 - Dock of up to six apps from a table in the code; apps that aren't installed are skipped.
 - Second row with every other launchable TV app, refreshed when you install or remove one.
-- A short intro with the author's SINUX mark, about 1.6 seconds, every time the TV is turned on: on a cold start and each time it wakes from standby onto the home screen. Any key skips it. The same mark sits small in the corner.
+- A SINUX intro, about 2.4 seconds, every time the TV is turned on: on a cold start and each time it wakes from standby, over whatever app it wakes into. It stays black until the panel has lit, so the whole mark is seen. Any key skips it; the power press that woke the TV doesn't. The same mark sits small in the corner.
 
 **Remote**
 - D-pad all the way: Up for the buttons, Down for the second row, Back to return.
@@ -190,6 +190,18 @@ adb reboot
 
 **Undo:** `adb shell pm enable com.google.android.apps.tv.launcherx`, then `adb shell pm enable com.google.android.tungsten.setupwraith`.
 
+### 7. Let the intro play over other apps (optional)
+
+TV Home plays its intro when the TV wakes onto the home screen. To have it play whichever app the TV wakes into (Spotify, Prime Video, Live TV), allow it to draw over other apps. Google TV has no switch for this in Settings, so it's one adb command:
+
+```bash
+adb shell appops set com.sinux.tvhome SYSTEM_ALERT_WINDOW allow
+```
+
+It takes effect from the next time the screen goes off. The intro's window only exists from then until the intro ends.
+
+**Undo:** `adb shell appops set com.sinux.tvhome SYSTEM_ALERT_WINDOW default`.
+
 ## Build from source
 
 No Gradle. You need a JDK (11 or newer) and two pieces of the Android SDK: platform 34 (`android.jar`) and build-tools 34.0.0 (both come with Android Studio, or from `sdkmanager "platforms;android-34" "build-tools;34.0.0"`).
@@ -220,7 +232,7 @@ CI builds the APK on every push with a throwaway key and keeps it as a workflow 
 
 ## Architecture
 
-TV Home is one activity and one custom view. It reads the installed apps from Android and draws everything itself.
+TV Home is one activity and two custom views. It reads the installed apps from Android and draws everything itself.
 
 ```mermaid
 flowchart LR
@@ -229,11 +241,13 @@ flowchart LR
     subgraph tv["TV: Google TV 14"]
         home["HomeActivity<br/>clock · buttons · app name · dock · second row"]
         scene["SceneView<br/>night ridges + app-colour glow"]
+        intro["Intro<br/>armed at screen off · plays once the panel is lit"]
         pm["PackageManager<br/>launch intents · TV banners"]
         tim["TvInputManager<br/>HDMI ports"]
         live["Live TV app"]
         apps["Your apps<br/>Spotify · Prime Video · HBO Max · Netflix · YouTube"]
         home --> scene
+        home --> intro
         home --> pm
         home --> tim
         pm -->|launch| apps
@@ -246,6 +260,7 @@ flowchart LR
 - **The second row** is a `HorizontalScrollView`; when it takes focus the page slides up 200 px and the backdrop stays put.
 - **Clock** updates come from `ACTION_TIME_TICK`, registered only while the screen is showing.
 - **App changes** are picked up on resume by comparing the list of launchable apps, so the rows are only rebuilt when something was installed or removed.
+- **The intro** is armed the moment the screen goes off: black and empty, in a window of its own over every app when the TV allows it. The first picture after a wake is that black frame, not the app underneath. Once the display is back on it stays black for 0.9 s while the panel and backlight come up (they light about half a second after Android turns the screen on), then plays a 2.4 s timeline. Its clock only moves on drawn frames, at most 40 ms per frame, so a busy wake can slow it down but never skip it ahead.
 
 ## Project structure
 
@@ -257,9 +272,10 @@ flowchart LR
 │   ├── disable.sh, disable.ps1  # Disable a list over adb (macOS/Linux, Windows)
 │   └── restore.sh, restore.ps1  # Undo: enable the same list again
 ├── launcher/                    # TV Home
-│   ├── AndroidManifest.xml      # HOME + LEANBACK_LAUNCHER, no permissions
+│   ├── AndroidManifest.xml      # HOME + LEANBACK_LAUNCHER; one optional permission, for the intro
 │   ├── src/com/sinux/tvhome/
 │   │   ├── HomeActivity.java    # Layout, dock, second row, inputs, clock, remote keys
+│   │   ├── Intro.java           # The SINUX intro: armed at screen off, played once the panel is lit
 │   │   └── SceneView.java       # Night sky, ridgelines and the app-colour glow
 │   ├── res/                     # Theme, launcher icon and TV banner
 │   ├── build.sh                 # aapt2 → javac → d8 → zipalign → apksigner
@@ -292,6 +308,7 @@ Reorder the rows, change the colours or add your own apps, rebuild and `adb inst
 - **Tested on one TV.** The list and the Home handover are for the Xiaomi TV A Pro 32 on firmware V816.0.25.6.18. Other Xiaomi Google TVs are similar but not identical: check your own packages first.
 - **Firmware updates can switch packages back on**, and could bring the Google TV home back. Run the disable script again after an update and check Home.
 - **Google Cast from a phone** may stop working after a reboot while the setup wizard is off. Spotify Connect is separate and keeps working.
+- **The intro over other apps** needs the permission in step 7. And if Android closed TV Home in the background to free memory, that one wake has no intro; it plays again from the next screen-off.
 - **Inputs** lists the HDMI ports Android reports and tunes them through the Live TV app; it hasn't been tried on every port yet.
 - **Google Play Services stays on.** The streaming apps need it, so the TV still talks to Google.
 - **No settings screen yet.** The dock is edited in code, and updates are a rebuild plus `adb install -r`.
