@@ -12,3 +12,6 @@ keystore.properties
 adbkey*
 .DS_Store
 Thumbs.db
+
+# Private working notes kept next to the repo
+_local/
