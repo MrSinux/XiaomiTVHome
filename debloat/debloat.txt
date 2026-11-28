@@ -1,0 +1,45 @@
+# Xiaomi TV A Pro 32 (MiTV-AXFU0, arctictale, Amlogic), Google TV / Android 14 (SDK 34)
+# Firmware V816.0.25.6.18.UXFAATV. Tested 28 Nov 2026: every line applied, the TV rebooted clean.
+# Everything here is DISABLED for user 0, never uninstalled. Undo: ./restore.sh debloat.txt
+# Kept on purpose (do not add): com.mitv.overseaservice (remote reconnect), com.mi.bluetooth,
+# com.xiaomi.android.tvsetup.partnercustomizer (Netflix/Prime/YouTube buttons), com.mitv.livetv,
+# com.droidlogic.* (HDMI/tuner), com.google.android.apps.mediashell (Chromecast), launcherx and
+# com.google.android.tungsten.setupwraith (owns the saved Wi-Fi), firmware updaters, Play Services/Store.
+
+# Tracking and feedback
+com.miui.tv.analytics
+com.xiaomi.statistic
+com.xiaomi.mitv.detection
+com.xiaomi.tvqs.overseas.y24
+com.google.android.feedback
+com.xiaomo.tv.milegal
+
+# Ads and promo rows on the home screen
+com.mitv.tvhome.atv
+com.mitv.tvhome.oemtab
+com.mitv.tvhome.michannel
+com.mitv.tvhome.mitvplus
+com.xm.webcontent
+android.autoinstalls.config.soc.amlogic
+
+# Xiaomi extras
+com.xiaomi.mitv.tvmanager
+com.mitv.toolhouse
+com.xiaomi.mitv.smartshare
+com.xiaomi.wfdsinkhelperservice
+com.xiaomi.mi_connect_service
+
+# Apps not used
+com.apple.atve.androidtv.appletv
+com.disney.disneyplus
+com.google.android.youtube.tvmusic
+com.google.android.play.games
+com.xiaomi.mimusic2
+
+# Google extras (added 28 Nov, after the reboot check)
+com.google.android.syncadapters.calendar   # Calendar sync: 27 MB right after boot, unused on a TV
+
+# USB media players (re-enable these three to play USB drives)
+com.mitv.videoplayer
+com.mitv.gallery
+com.xiaomi.mitv.mediaexplorer

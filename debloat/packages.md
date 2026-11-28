@@ -1,0 +1,178 @@
+# Xiaomi TV A Pro 32 (MiTV-AXFU0): every package, sorted
+
+Firmware V816.0.25.6.18.UXFAATV, Google TV / Android 14 (SDK 34). 162 packages, none disabled out of the box.
+This is how each one was sorted for the debloat in [`debloat.txt`](debloat.txt). Apps you use (here: Spotify, Netflix,
+Prime Video, HBO Max, YouTube) belong in "Kept"; move anything you rely on out of the list before you run it.
+
+Undo one: `adb shell pm enable <package>`. Undo all: `restore.sh` / `restore.ps1`. A factory reset also restores everything.
+
+## Disabled on this TV (26)
+
+- `com.miui.tv.analytics`: Tracking: Xiaomi analytics (running, ~10 MB)
+- `com.xiaomi.statistic`: Tracking: Xiaomi usage stats
+- `com.xiaomi.mitv.detection`: Tracking: Xiaomi diagnostics
+- `com.xiaomi.tvqs.overseas.y24`: Tracking: Xiaomi quality-stats uploader
+- `com.google.android.feedback`: Tracking: Google feedback reports
+- `com.xiaomo.tv.milegal`: Tracking: Xiaomi legal/consent pages
+- `com.mitv.tvhome.atv`: Ads: PatchWall
+- `com.mitv.tvhome.oemtab`: Ads: "Mi Home" tab on the home screen (running, ~9 MB)
+- `com.mitv.tvhome.michannel`: Ads: Mi promo channels
+- `com.mitv.tvhome.mitvplus`: Ads: Mi TV+ free ad channels
+- `com.xm.webcontent`: Ads: Xiaomi web promos
+- `android.autoinstalls.config.soc.amlogic`: Ads: auto-installs partner apps (how Apple TV and Disney+ arrived)
+- `com.xiaomi.mitv.tvmanager`: Xiaomi extra: "TV Manager" cleaner (running, ~12 MB)
+- `com.mitv.toolhouse`: Xiaomi extra: toolbox
+- `com.xiaomi.mitv.smartshare`: Xiaomi extra: Mi cast/share (Chromecast stays)
+- `com.xiaomi.wfdsinkhelperservice`: Xiaomi extra: Miracast mirroring (Chromecast stays)
+- `com.apple.atve.androidtv.appletv`: App not used: Apple TV
+- `com.disney.disneyplus`: App not used: Disney+
+- `com.google.android.youtube.tvmusic`: App not used: YouTube Music
+- `com.google.android.play.games`: App not used: Play Games
+- `com.xiaomi.mimusic2`: App not used: Mi Music
+- `com.xiaomi.mi_connect_service`: Xiaomi phone link (running, ~17 MB) (not in the community list for this model; fine here)
+- `com.mitv.videoplayer`: USB video player (keep if you play USB drives)
+- `com.mitv.gallery`: USB photo viewer (keep if you play USB drives)
+- `com.xiaomi.mitv.mediaexplorer`: USB media browser (keep if you play USB drives)
+- `com.google.android.syncadapters.calendar`: Google Calendar sync (about 27 MB right after boot, no use on a TV)
+
+## Kept on purpose (27)
+
+- `com.netflix.ninja`: Streaming app: Netflix
+- `com.netflix.tokenmanager`: Netflix sign-in
+- `com.amazon.amazonvideo.livingroom`: Streaming app: Prime Video
+- `com.wbd.stream`: Streaming app: HBO Max
+- `com.google.android.youtube.tv`: Streaming app: YouTube
+- `com.google.android.apps.mediashell`: Chromecast built-in (casting)
+- `com.google.android.katniss`: Google Assistant / voice search (remote mic)
+- `com.google.android.inputmethod.latin`: Gboard keyboard
+- `com.google.android.tv.remote.service`: Phone remote + keyboard bridge (default input)
+- `com.android.vending`: Play Store
+- `com.google.android.gms`: Google Play Services
+- `com.google.android.gsf`: Google services framework
+- `com.mitv.overseaservice`: Remote reconnect after standby (critical)
+- `com.mi.bluetooth`: Xiaomi Bluetooth remote
+- `com.android.bluetooth`: Bluetooth
+- `com.xiaomi.android.tvsetup.partnercustomizer`: Remote Netflix/Prime/YouTube buttons
+- `com.mitv.livetv`: Live TV app
+- `com.mitv.livetv.ci_mediatek`: Live TV CI module
+- `com.droidlogic.tvinput`: HDMI/AV/tuner inputs
+- `com.droidlogic.dtvkit.inputsource`: Digital TV tuner input
+- `com.android.providers.tv`: TV channel provider
+- `mitv.service`: Xiaomi TV service (picture, keys)
+- `com.mitv.setup`: Xiaomi setup service
+- `com.google.android.apps.tv.launcherx`: Google TV home: disabled later, at the home-screen handover (see the README)
+- `com.google.android.apps.tv.launcherx.overlay`: Google TV home config overlay (left as is)
+- `com.google.android.tungsten.setupwraith`: Setup wizard: can own the saved Wi-Fi and is the Home fallback; disabled at the handover
+- `com.google.android.apps.tv.dreamx`: Ambient screensaver
+
+## Left alone: system (109)
+
+- `android`: Android system
+- `android.auto_generated_rro_product__`: System overlay
+- `com.android.adservices.api`: Android ad framework (switched off in Settings instead)
+- `com.android.backupconfirm`: Android system
+- `com.android.cameraextensions`: Android system
+- `com.android.captiveportallogin`: Android system
+- `com.android.certinstaller`: Android system
+- `com.android.companiondevicemanager`: Android system
+- `com.android.connectivity.resources`: Android system
+- `com.android.cts.ctsshim`: Android system
+- `com.android.cts.priv.ctsshim`: Android system
+- `com.android.devicelockcontroller`: Android system
+- `com.android.dreams.basic`: Android system
+- `com.android.dynsystem`: Firmware updates (kept on)
+- `com.android.externalstorage`: Android system
+- `com.android.federatedcompute.services`: Android ad framework (switched off in Settings instead)
+- `com.android.health.connect.backuprestore`: Android system
+- `com.android.healthconnect.controller`: Android system
+- `com.android.hotspot2.osulogin`: Android system
+- `com.android.htmlviewer`: Android system
+- `com.android.inputdevices`: Android system
+- `com.android.intentresolver`: Android system
+- `com.android.keychain`: Android system
+- `com.android.localtransport`: Android system
+- `com.android.location.fused`: Android system
+- `com.android.managedprovisioning`: Android system
+- `com.android.mitv.globalkeyoverlay`: System overlay
+- `com.android.mtp`: Android system
+- `com.android.nearby.halfsheet`: Android system
+- `com.android.networkstack`: Android system
+- `com.android.networkstack.tethering`: Android system
+- `com.android.networkstack.tethering.droidlogic`: Android system
+- `com.android.ondevicepersonalization.services`: Android ad framework (switched off in Settings instead)
+- `com.android.pacprocessor`: Android system
+- `com.android.printspooler`: Android system
+- `com.android.providers.calendar`: Android system
+- `com.android.providers.contacts`: Android system
+- `com.android.providers.downloads`: Android system
+- `com.android.providers.media`: Android system
+- `com.android.providers.media.module`: Android system
+- `com.android.providers.settings`: Android system
+- `com.android.providers.settings.auto_generated_rro_product__`: System overlay
+- `com.android.providers.userdictionary`: Android system
+- `com.android.proxyhandler`: Android system
+- `com.android.rkpdapp`: Android system
+- `com.android.sdksandbox`: Android ad framework (switched off in Settings instead)
+- `com.android.se`: Android system
+- `com.android.settings.intelligence`: Android system
+- `com.android.sharedstoragebackup`: Android system
+- `com.android.shell`: Android system
+- `com.android.soundpicker`: Android system
+- `com.android.statementservice`: Android system
+- `com.android.systemui`: Android system
+- `com.android.tv.feedbackconsent`: Android system
+- `com.android.tv.frameworkpackagestubs`: Android system
+- `com.android.tv.mdnsoffloadcmd`: Android system
+- `com.android.tv.mdnsoffloadmanager`: Android system
+- `com.android.tv.overlay.DevInputEventOverlay`: System overlay
+- `com.android.tv.overlay.framework`: System overlay
+- `com.android.tv.overlay.lowram`: System overlay
+- `com.android.tv.overlay.networkstack`: System overlay
+- `com.android.tv.overlay.settingsprovider`: System overlay
+- `com.android.tv.settings`: Android system
+- `com.android.tv.settings.gms.resoverlay`: System overlay
+- `com.android.tv.settings.google.resoverlay`: System overlay
+- `com.android.tv.settings.vendor.resoverlay`: System overlay
+- `com.android.uwb.resources`: Android system
+- `com.android.virtualmachine.res`: Android system
+- `com.android.vpndialogs`: Android system
+- `com.android.wallpaperbackup`: Android system
+- `com.android.wifi.dialog`: Android system
+- `com.android.wifi.resources`: Android system
+- `com.dolby.android.audio.service`: Amlogic/TV system
+- `com.droid.tv.mdnsoffloadmanager`: Android system
+- `com.droidlogic`: Amlogic/TV system
+- `com.droidlogic.gtv.overlay`: System overlay
+- `com.droidlogic.mdnsoffload`: Amlogic/TV system
+- `com.droidlogic.overlay`: System overlay
+- `com.droidlogic.tvprovider.overlay`: System overlay
+- `com.droidlogic.updater`: Firmware updates (kept on)
+- `com.droidlogic.wifitetheringoverlay`: System overlay
+- `com.framework.overlay`: System overlay
+- `com.google.android.ext.services`: Google system
+- `com.google.android.ext.shared`: Google system
+- `com.google.android.marvin.talkback`: Google system
+- `com.google.android.modulemetadata`: Google system
+- `com.google.android.networkstack.tethering.google`: Google system
+- `com.google.android.onetimeinitializer`: Google system
+- `com.google.android.overlay.googlewebview`: System overlay
+- `com.google.android.overlay.gtvsconfigx`: System overlay
+- `com.google.android.overlay.gtvssettingsprovider`: System overlay
+- `com.google.android.overlay.modules.ext.services`: System overlay
+- `com.google.android.overlay.modules.modulemetadata.forframework`: System overlay
+- `com.google.android.overlay.modules.permissioncontroller`: System overlay
+- `com.google.android.overlay.modules.permissioncontroller.forframework`: System overlay
+- `com.google.android.packageinstaller`: Google system
+- `com.google.android.partnersetup`: Google system
+- `com.google.android.permissioncontroller`: Google system
+- `com.google.android.safetycenter.resources`: Google system
+- `com.google.android.tts`: Google system
+- `com.google.android.tv.overlay.wifi.resources`: System overlay
+- `com.google.android.webview`: Google system
+- `com.google.android.webview.beta`: Google system
+- `com.mdnsoffload.droidlogic.overlay`: System overlay
+- `com.mitv.ABUpdateStatus`: Firmware updates (kept on)
+- `com.mitv.upgrader`: Firmware updates (kept on)
+- `com.xiaomi.gtv.settings.resoverlay`: System overlay
+- `com.xiaomi.mitv.scenemode`: Xiaomi system
+- `com.xiaomi.mitv.updateservice`: Firmware updates (kept on)

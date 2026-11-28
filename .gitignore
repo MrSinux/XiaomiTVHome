@@ -1,0 +1,14 @@
+# Build output
+launcher/build/
+*.apk
+
+# Signing key and its password: never commit these
+*.keystore
+*.jks
+keystore.properties
+
+# Local notes, screenshots and adb keys
+*.local.md
+adbkey*
+.DS_Store
+Thumbs.db
