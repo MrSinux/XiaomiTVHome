@@ -49,6 +49,10 @@ and the "Mi Home" tab 9 MB. After the debloat and a reboot, free memory (`MemAva
 349 MB to 432 MB and used RAM from 944 MB to 745 MB. The two readings were taken at different
 uptimes, so treat them as a guide, not a benchmark.
 
+TV Home itself, measured on the home screen after the handover: 52 MB PSS
+(`dumpsys meminfo com.sinux.tvhome`, about 13 MB of it graphics), against 107 MB for the Google TV home
+and its core services.
+
 ## Handing over Home
 
 Google TV 14 picks the Home app by intent priority, and the saved "default home" alone doesn't win:

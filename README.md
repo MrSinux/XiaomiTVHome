@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.png">
-    <img src="docs/hero.png" width="100%" alt="Xiaomi TV Home: a calm home screen for a 1 GB Google TV. On the right, a TV shows the TV Home screen: a big clock reading 7:21 PM with Good evening and the date, Inputs, Wi-Fi and Settings buttons at the top right, the word Spotify in large type over a green glow, and a glass dock of app banners: Spotify, Prime Video, HBO Max, Netflix, YouTube and Live TV.">
+    <img src="docs/hero.png" width="100%" alt="Xiaomi TV Home: a calm home screen for a 1 GB Google TV. On the right, a TV shows the TV Home screen: a big clock reading 10:35 PM with Good night and the date, Inputs, Wi-Fi and Settings buttons at the top right, the word Spotify in large type over a green glow, and a glass dock of app banners: Spotify, Prime Video, HBO Max, Netflix, YouTube and Live TV.">
   </picture>
 </p>
 
@@ -36,7 +36,7 @@ The goal: the apps you actually use, quick to reach, with no ads, no Xiaomi trac
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.png">
-    <img src="docs/how-it-works.png" width="100%" alt="How Xiaomi TV Home works, in six steps: 1 Connect over Wi-Fi with adb connect to port 5555. 2 Sort every package: 26 off, 27 kept, 109 system untouched. 3 Debloat with no root using the disable script. 4 Block trackers with AdGuard Private DNS. 5 Install TV Home, a 30 KB APK. 6 Hand over Home: re-join Wi-Fi, then turn off the setup wizard, then the Google TV home, then reboot. Measured on the TV: free memory 349 to 432 MB, RAM in use 944 to 745 MB, Google TV home 107 MB to off, undo in one command.">
+    <img src="docs/how-it-works.png" width="100%" alt="How Xiaomi TV Home works, in six steps: 1 Connect over Wi-Fi with adb connect to port 5555. 2 Sort every package: 26 off, 27 kept, 109 system untouched. 3 Debloat with no root using the disable script. 4 Block trackers with AdGuard Private DNS. 5 Install TV Home, a 30 KB APK. 6 Hand over Home: re-join Wi-Fi, then turn off the setup wizard, then the Google TV home, then reboot. Measured on the TV: free memory 349 to 432 MB, RAM in use 944 to 745 MB, home screen 107 to 52 MB (Google TV home against TV Home), undo in one command.">
   </picture>
 </p>
 
@@ -50,7 +50,7 @@ The goal: the apps you actually use, quick to reach, with no ads, no Xiaomi trac
 ## The home screen
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="900" alt="TV Home on the TV: Good evening, 7:21 PM, Saturday 28 November at the top left; Inputs, Wi-Fi and Settings buttons at the top right; a night sky with a moon over dark ridgelines and a green glow; MUSIC, Spotify and Your playlists and podcasts on the big speakers in large type; a glass dock with the Spotify banner selected, then Prime Video, HBO Max, Netflix, YouTube and Live TV; the tops of the second row (Google Play Store and Settings) peeking at the bottom; a small SINUX mark at the bottom right.">
+  <img src="docs/screenshots/home.png" width="900" alt="TV Home on the TV: Good night, 10:35 PM, Saturday 28 November at the top left; Inputs, Wi-Fi and Settings buttons at the top right; a night sky with a moon over dark ridgelines and a green glow; MUSIC, Spotify and Your playlists and podcasts on the big speakers in large type; a glass dock with the Spotify banner selected, then Prime Video, HBO Max, Netflix, YouTube and Live TV; the tops of the second row (Google Play Store and Settings) peeking at the bottom; a small SINUX mark at the bottom right.">
   <br><sub>A screenshot from the TV itself (<code>adb exec-out screencap</code>), 1280 × 720.</sub>
 </p>
 
@@ -80,6 +80,7 @@ TV Home borrows the parts people liked most in community TV launchers, and leave
 **Light**
 - About **30 KB**, plain Java on framework APIs: no Kotlin runtime, no AndroidX.
 - **No network permission** and no background services. Nothing runs while you watch.
+- Measured on the TV: about **52 MB** in use (PSS in `dumpsys meminfo`), against 107 MB for the Google TV home it replaces.
 - Redraws only while the glow fades between apps.
 
 **Debloat and privacy**
