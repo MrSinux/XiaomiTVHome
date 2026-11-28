@@ -1,7 +1,8 @@
 # TV Home (launcher)
 
 The home screen half of [Xiaomi TV Home](../README.md): package `com.sinux.tvhome`, plain Java on
-framework APIs only, about 30 KB, no network permission and no background services.
+framework APIs only, about 30 KB, no network permission and no background services. It plays a
+short SINUX intro whenever the TV is turned on, from cold or from standby (any key skips it).
 
 ## Build (no Gradle)
 

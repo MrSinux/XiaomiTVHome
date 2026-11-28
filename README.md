@@ -70,7 +70,7 @@ TV Home borrows the parts people liked most in community TV launchers, and leave
 - Inputs, Wi-Fi and Settings buttons. Inputs lists Live TV and the TV's HDMI ports (from `TvInputManager`) and tunes them through the Live TV app.
 - Dock of up to six apps from a table in the code; apps that aren't installed are skipped.
 - Second row with every other launchable TV app, refreshed when you install or remove one.
-- A short splash with the author's SINUX mark on start, and the same mark small in the corner.
+- A short intro with the author's SINUX mark, about 1.6 seconds, every time the TV is turned on: on a cold start and each time it wakes from standby onto the home screen. Any key skips it. The same mark sits small in the corner.
 
 **Remote**
 - D-pad all the way: Up for the buttons, Down for the second row, Back to return.
