@@ -23,9 +23,13 @@ public final class Kit {
 
     private static final RectF R = new RectF();
 
+    /**
+     * A fill paint. A colour of 0 means "set later" and gives opaque black: a paint's alpha also
+     * scales any shader set on it, so a transparent one would draw gradients as nothing at all.
+     */
     public static Paint paint(int color) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(color);
+        p.setColor(color == 0 ? 0xFF000000 : color);
         return p;
     }
 
