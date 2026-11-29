@@ -28,7 +28,7 @@ final class LookView extends View {
     private final Runnable onFallback;
     private Look look;
     private long shownAt, movedAt = -100000;
-    private boolean active = true, broken;
+    private boolean active = true, broken, asleep;
     private final Runnable frame = this::invalidate;
 
     /** onFallback runs when a failing look was swapped for the safe one. */
@@ -49,22 +49,39 @@ final class LookView extends View {
         if (getWidth() > 0) Kit.S = getWidth() / 1280f;
         shownAt = SystemClock.uptimeMillis();
         movedAt = -100000;
-        prepare();
+        if (!asleep) prepare();
         invalidate();
     }
 
     /** The apps changed: let the look rebuild what it pre-drew. */
     void refresh() {
-        if (look != null) prepare();
+        if (look != null && !asleep) prepare();
         invalidate();
     }
 
     private void prepare() {
+        long t0 = SystemClock.uptimeMillis();
         try {
             look.prepare(h);
+            Log.i(Intro.TAG, "look " + look.num + " " + look.name + " ready in " + (SystemClock.uptimeMillis() - t0) + " ms");
         } catch (RuntimeException | OutOfMemoryError e) {
             fallBack(e);
         }
+    }
+
+    /** The home screen is out of sight (an app, the screensaver or standby): drop the look's pictures. */
+    void sleep() {
+        if (look == null || asleep) return;
+        asleep = true;
+        release(look);
+    }
+
+    /** Back in sight: rebuild what sleep() dropped. */
+    void wake() {
+        if (look == null || !asleep) return;
+        asleep = false;
+        if (!broken) prepare();
+        invalidate();
     }
 
     private static void release(Look l) {
@@ -109,12 +126,12 @@ final class LookView extends View {
     protected void onSizeChanged(int w, int hgt, int ow, int oh) {
         super.onSizeChanged(w, hgt, ow, oh);
         Kit.S = w / 1280f;
-        if (look != null) prepare();
+        if (look != null && !asleep) prepare();
     }
 
     @Override
     protected void onDraw(Canvas c) {
-        if (look == null) return;
+        if (look == null || asleep) return;
         if (broken) {
             c.drawColor(0xFF000000);
             return;
@@ -139,8 +156,10 @@ final class LookView extends View {
         if (raw < 1f) {
             postInvalidateOnAnimation();
         } else {
+            // Ask a little early: the frame then lands on the display's next refresh, so a 30 fps
+            // look really gets 30 (asking at exactly 33 ms waited for the refresh after, about 20).
             int fps = look.fps(h);
-            if (fps > 0) postDelayed(frame, Math.max(16, 1000 / fps));
+            if (fps > 0) postDelayed(frame, Math.max(0, 1000 / fps - 10));
         }
     }
 }

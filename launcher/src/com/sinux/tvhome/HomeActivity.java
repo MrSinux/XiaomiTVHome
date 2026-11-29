@@ -774,6 +774,19 @@ public class HomeActivity extends Activity {
     // ---------------------------------------------------------------- lifecycle
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        view.wake();
+    }
+
+    /** Out of sight (an app, the screensaver or standby): free the look's pictures for the app in front. */
+    @Override
+    protected void onStop() {
+        view.sleep();
+        super.onStop();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         resumed = true;

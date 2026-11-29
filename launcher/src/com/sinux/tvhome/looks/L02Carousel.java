@@ -45,7 +45,7 @@ final class L02Carousel extends Look {
 
     @Override
     public int fps(Home h) {
-        return 30;
+        return 20;
     }
 
     private static float key(float[] k, float d) {
