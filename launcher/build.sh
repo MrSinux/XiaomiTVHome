@@ -18,7 +18,10 @@ KS="${KEYSTORE:-home.keystore}"
 
 rm -rf build && mkdir -p build/gen build/classes build/dex
 "$BT/aapt2" compile --dir res -o build/res.zip
-"$BT/aapt2" link -I "$AJ" --manifest AndroidManifest.xml --java build/gen -o build/base.apk build/res.zip
+# assets/ holds the looks' fonts (subset Google Fonts, OFL); aapt2 packs them as they are.
+ASSETS=()
+if [ -d assets ]; then ASSETS=(-A assets); fi
+"$BT/aapt2" link -I "$AJ" --manifest AndroidManifest.xml --java build/gen "${ASSETS[@]}" -o build/base.apk build/res.zip
 # core-lambda-stubs.jar lets javac compile lambdas against android.jar; d8 then desugars them.
 javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$AJ:$BT/core-lambda-stubs.jar" -encoding UTF-8 \
   -d build/classes $(find src build/gen -name '*.java')

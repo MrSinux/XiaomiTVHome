@@ -7,9 +7,12 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -22,6 +25,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
@@ -37,53 +41,57 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.text.SimpleDateFormat;
+import com.sinux.tvhome.looks.Home;
+import com.sinux.tvhome.looks.Kit;
+import com.sinux.tvhome.looks.Look;
+import com.sinux.tvhome.looks.Looks;
+
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * TV Home: a home screen for Android TV / Google TV. A big clock with a greeting, glass buttons for
- * Inputs, Wi-Fi and Settings, the focused app's name in large type above a glass dock, and a
- * backdrop whose glow takes the focused app's colour. Everything else that can be launched sits
- * in a second row below the dock. No network permission, no services, nothing running when idle.
- * Layout is written in a 1280x720 design space and scaled to the screen.
+ * TV Home: a home screen for Android TV / Google TV with twenty looks to switch between on the
+ * remote. The look draws the whole screen (clock, the dock apps, the focused app) on one canvas;
+ * this activity feeds it the apps, the time and what's playing, moves the focus through it, and
+ * keeps three panels that are the same in every look: All apps (down from the bottom row), the
+ * quick panel with Look, Inputs, Wi-Fi and Settings (up from the top row) and the look picker
+ * (Menu, or hold OK). No network permission; nothing runs while another app is in front.
  */
 public class HomeActivity extends Activity {
 
-    /** The dock, in order: package, name, category, one line, colour (for the backdrop glow). */
+    /** The dock, in order: package, name, category, one line, colour. */
     private static final String[][] DOCK = {
             {"com.spotify.tv.android", "Spotify", "MUSIC", "Your playlists and podcasts on the big speakers", "#1ED760"},
-            {"com.amazon.amazonvideo.livingroom", "Prime Video", "STREAMING", "Films, series and live sport", "#1A98FF"},
-            {"com.wbd.stream", "HBO Max", "STREAMING", "Series, films and originals", "#7C5CFF"},
-            {"com.netflix.ninja", "Netflix", "STREAMING", "Films and series on your plan", "#E50914"},
+            {"com.amazon.amazonvideo.livingroom", "Prime Video", "FILMS", "Films, series and live sport", "#1A98FF"},
+            {"com.wbd.stream", "HBO Max", "SERIES", "Series, films and originals", "#7C5CFF"},
+            {"com.netflix.ninja", "Netflix", "SERIES", "Films and series on your plan", "#E50914"},
             {"com.google.android.youtube.tv", "YouTube", "VIDEO", "Subscriptions, Watch later, the lot", "#FF3030"},
             {"com.mitv.livetv", "Live TV", "ANTENNA", "Free-to-air channels", "#C0C8D8"},
     };
     private static final String LIVE_TV = "com.mitv.livetv";
+    private static final int LONG_PRESS_MS = 600;
 
     private float s;
     private PackageManager pm;
-    private SceneView scene;
-    private FrameLayout content;
-    private TextView greeting, clock, ampm, date, heroCat, heroName, heroLine;
-    private LinearLayout dockRow, moreRow;
-    private final List<View> dockTiles = new ArrayList<>();
-    private final List<View> moreTiles = new ArrayList<>();
-    private String appsSignature = "";
-    private String lastFocusPkg;
-    private boolean rowTwo, resumed;
+    private SharedPreferences prefs;
+    private Home h;
+    private LookView view;
+    private NowPlaying now;
+    private int lookNum, pickerFrom;
+    private String appsSignature = "", lastFocusPkg;
+    private boolean resumed, pausedAsleep, sheetOpen, panelOpen, pickerOpen, okLong;
+    private long okDownAt;
     private BroadcastReceiver tick, screen;
-    /** The intro inside the home screen (cold start, and waking when it can't draw over apps), and
-     *  the one in its own window over every app, armed while the screen is off. */
     private Intro intro, overlay;
-    private boolean pausedAsleep;
+
+    private FrameLayout sheet, picker;
+    private LinearLayout sheetRow, panel;
+    private TextView lookPill, pickerTitle, pickerTags;
+    private final List<View> sheetTiles = new ArrayList<>();
 
     private int px(float design) {
         return Math.round(design * s);
@@ -93,35 +101,26 @@ public class HomeActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         pm = getPackageManager();
+        prefs = getSharedPreferences("tvhome", MODE_PRIVATE);
         DisplayMetrics dm = getResources().getDisplayMetrics();
         s = Math.max(dm.widthPixels, dm.heightPixels) / 1280f;
+        Kit.S = s;
+        h = new Home(this);
 
         FrameLayout root = new FrameLayout(this);
-        root.setClipChildren(false);
-        scene = new SceneView(this);
-        root.addView(scene, new FrameLayout.LayoutParams(-1, -1));
-
-        content = new FrameLayout(this);
-        content.setClipChildren(false);
-        content.setClipToPadding(false);
-        root.addView(content, new FrameLayout.LayoutParams(-1, -1));
-
-        buildTopBar();
-        buildHero();
-        buildDock();
-        buildMoreRow();
-
-        TextView mark = text("SINUX", 12, 0xFF9AA3B5, Typeface.create("sans-serif", Typeface.BOLD), .34f);
-        FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
-        mlp.rightMargin = px(72);
-        mlp.bottomMargin = px(26);
-        root.addView(mark, mlp);
-
+        view = new LookView(this, h);
+        root.addView(view, new FrameLayout.LayoutParams(-1, -1));
+        buildSheet(root);
+        buildPanel(root);
+        buildPicker(root);
         intro = new Intro(this, s, v -> v.setVisibility(View.GONE));
         root.addView(intro, new FrameLayout.LayoutParams(-1, -1));
-
         setContentView(root);
+
         loadApps(true);
+        lookNum = clampLook(prefs.getInt("look", Looks.DEFAULT));
+        showLook(lookNum);
+        now = new NowPlaying(this, h.now, view::invalidate);
         handleIntent(getIntent());
 
         // The intro plays on a cold start here, and again every time the TV wakes from standby
@@ -179,58 +178,314 @@ public class HomeActivity extends Activity {
         if (overlay == v) overlay = null;
     }
 
+    // ---------------------------------------------------------------- looks
+
+    private int clampLook(int n) {
+        return n < 1 || n > Looks.count() ? Math.min(Looks.DEFAULT, Looks.count()) : n;
+    }
+
+    private void showLook(int n) {
+        Look l = Looks.make(clampLook(n));
+        view.show(l);
+        clampFocus();
+        if (lookPill != null) lookPill.setText("Look  ·  " + two(l.num) + " " + l.name);
+    }
+
+    private static String two(int n) {
+        return (n < 10 ? "0" : "") + n;
+    }
+
+    /** Keep the focus on a real cell after a look or the apps change. */
+    private void clampFocus() {
+        int[][] cells = view.look().cells(h);
+        if (cells.length == 0) return;
+        int want = lastFocusPkg == null ? 0 : Math.max(0, h.indexOf(lastFocusPkg));
+        int br = 0, bc = 0;
+        boolean found = false;
+        for (int r = 0; r < cells.length && !found; r++) {
+            for (int c = 0; c < cells[r].length; c++) {
+                if (cells[r][c] == want) {
+                    br = r;
+                    bc = c;
+                    found = true;
+                    break;
+                }
+            }
+        }
+        if (!found) {
+            br = 0;
+            bc = 0;
+        }
+        h.row = h.prevRow = br;
+        h.col = h.prevCol = Math.min(bc, Math.max(0, cells[br].length - 1));
+        int target = cells[br].length == 0 ? 0 : cells[br][h.col];
+        h.focus = h.prevFocus = target >= 0 ? target : Math.max(0, h.indexOf(NowPlaying.SPOTIFY));
+    }
+
+    private void move(int drow, int dcol) {
+        Look l = view.look();
+        int[][] cells = l.cells(h);
+        if (cells.length == 0 || h.apps.isEmpty()) {
+            if (drow > 0) openSheet();
+            else if (drow < 0) openPanel();
+            return;
+        }
+        int r = Math.min(h.row, cells.length - 1), c = Math.min(h.col, Math.max(0, cells[r].length - 1));
+        int nr = r, nc = c;
+        if (dcol != 0) {
+            int len = cells[r].length;
+            nc = c + dcol;
+            if (nc < 0 || nc >= len) {
+                if (!l.wraps() || len < 2) return;
+                nc = (nc + len) % len;
+            }
+        } else {
+            nr = r + drow;
+            if (nr < 0) {
+                openPanel();
+                return;
+            }
+            if (nr >= cells.length) {
+                openSheet();
+                return;
+            }
+            int from = Math.max(1, cells[r].length - 1), to = Math.max(0, cells[nr].length - 1);
+            nc = cells[r].length <= 1 ? Math.min(c, to) : Math.round(c * to / (float) from);
+            if (cells[nr].length == cells[r].length) nc = Math.min(c, to);
+        }
+        h.prevRow = r;
+        h.prevCol = c;
+        h.prevFocus = h.focus;
+        h.row = nr;
+        h.col = nc;
+        h.dir = dcol != 0 ? dcol : drow;
+        int target = cells[nr][nc];
+        if (target >= 0) h.focus = target;
+        else if (target == Home.SPOTIFY && h.indexOf(NowPlaying.SPOTIFY) >= 0) h.focus = h.indexOf(NowPlaying.SPOTIFY);
+        if (target >= 0) lastFocusPkg = h.apps.get(target).pkg;
+        view.moved();
+    }
+
+    /** OK on the look: open the focused app, or play, pause and skip on Now Playing. */
+    private void activate() {
+        int[][] cells = view.look().cells(h);
+        if (cells.length == 0 || h.row >= cells.length || h.col >= cells[h.row].length) return;
+        int target = cells[h.row][h.col];
+        if (target >= 0) {
+            launch(h.apps.get(target).pkg);
+        } else if (target == Home.SPOTIFY) {
+            launch(NowPlaying.SPOTIFY);
+        } else if (!now.control(target)) {
+            launch(NowPlaying.SPOTIFY);
+        } else {
+            view.invalidate();
+        }
+    }
+
+    private void home() {
+        closeSheet();
+        closePanel();
+        lastFocusPkg = null;
+        clampFocus();
+        view.moved();
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
-        // While the intro is up, a key skips it and goes no further.
         if (intro.key(e)) return true;
+        int k = e.getKeyCode();
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+        boolean ok = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER
+                || k == KeyEvent.KEYCODE_NUMPAD_ENTER || k == KeyEvent.KEYCODE_BUTTON_A;
+
+        if (pickerOpen) {
+            // Ignore key-ups and a still-held OK (the long press that opened the picker).
+            if (!down || (ok && e.getRepeatCount() > 0)) return true;
+            if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_UP) pick(-1);
+            else if (k == KeyEvent.KEYCODE_DPAD_RIGHT || k == KeyEvent.KEYCODE_DPAD_DOWN) pick(1);
+            else if (ok) closePicker(true);
+            else if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_MENU) closePicker(false);
+            else return super.dispatchKeyEvent(e);
+            return true;
+        }
+        if (k == KeyEvent.KEYCODE_MENU) {
+            if (down && e.getRepeatCount() == 0) openPicker();
+            return true;
+        }
+        if (panelOpen) {
+            if (down && (k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_BACK)) {
+                closePanel();
+                return true;
+            }
+            if (k == KeyEvent.KEYCODE_DPAD_UP) return true;
+            return super.dispatchKeyEvent(e);
+        }
+        if (sheetOpen) {
+            if (down && (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_BACK)) {
+                closeSheet();
+                return true;
+            }
+            if (k == KeyEvent.KEYCODE_DPAD_DOWN) return true;
+            return super.dispatchKeyEvent(e);
+        }
+
+        // Keys on the look itself.
+        switch (k) {
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+                if (down) move(0, -1);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+                if (down) move(0, 1);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_UP:
+                if (down) move(-1, 0);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+                if (down) move(1, 0);
+                return true;
+            case KeyEvent.KEYCODE_BACK:
+                if (down && e.getRepeatCount() == 0) home();
+                return true;
+            case KeyEvent.KEYCODE_ALL_APPS:
+                if (down) openSheet();
+                return true;
+            default:
+                break;
+        }
+        if (ok) {
+            // OK opens on release, so holding it can open the look picker instead.
+            if (down) {
+                if (e.getRepeatCount() == 0) {
+                    okDownAt = SystemClock.uptimeMillis();
+                    okLong = false;
+                } else if (!okLong && SystemClock.uptimeMillis() - okDownAt >= LONG_PRESS_MS) {
+                    okLong = true;
+                    openPicker();
+                }
+            } else if (!okLong && okDownAt != 0) {
+                okDownAt = 0;
+                activate();
+            } else {
+                okDownAt = 0;
+            }
+            return true;
+        }
         return super.dispatchKeyEvent(e);
     }
 
-    // ---------------------------------------------------------------- layout
+    // ---------------------------------------------------------------- the look picker
 
-    private void buildTopBar() {
-        LinearLayout left = new LinearLayout(this);
-        left.setOrientation(LinearLayout.VERTICAL);
-        greeting = text("", 13, 0xFFC9CFDB, Typeface.create("sans-serif-medium", Typeface.NORMAL), .24f);
-        left.addView(greeting);
-
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        clock = text("", 64, 0xFFFFFFFF, Typeface.create("sans-serif-light", Typeface.NORMAL), -.02f);
-        clock.setIncludeFontPadding(false);
-        row.addView(clock);
-        ampm = text("", 18, 0xFFDDE2EA, Typeface.create("sans-serif-medium", Typeface.NORMAL), 0f);
-        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(-2, -2);
-        alp.leftMargin = px(6);
-        alp.topMargin = px(16);
-        row.addView(ampm, alp);
-        View div = new View(this);
-        div.setBackgroundColor(0x47FFFFFF);
-        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(Math.max(1, px(1)), px(36));
-        dlp.leftMargin = px(18);
-        dlp.rightMargin = px(18);
-        row.addView(div, dlp);
-        date = text("", 15, 0xFFC9CFDB, Typeface.create("sans-serif-medium", Typeface.NORMAL), .2f);
-        row.addView(date);
+    private void buildPicker(FrameLayout root) {
+        picker = new FrameLayout(this);
+        picker.setBackground(round(0xE6070A12, 0x33FFFFFF, 26));
+        picker.setPadding(px(34), px(20), px(34), px(22));
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER_HORIZONTAL);
+        pickerTags = text("", 13, 0xFF9AA3B5, Typeface.create("sans-serif-medium", Typeface.NORMAL), .24f);
+        col.addView(pickerTags);
+        LinearLayout titleRow = new LinearLayout(this);
+        titleRow.setOrientation(LinearLayout.HORIZONTAL);
+        titleRow.setGravity(Gravity.CENTER_VERTICAL);
+        titleRow.addView(text("‹", 40, 0xFFFFFFFF, Typeface.create("sans-serif-light", Typeface.NORMAL), 0f));
+        pickerTitle = text("", 34, 0xFFFFFFFF, Typeface.create("sans-serif-medium", Typeface.NORMAL), -.01f);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
+        tlp.leftMargin = px(26);
+        tlp.rightMargin = px(26);
+        titleRow.addView(pickerTitle, tlp);
+        titleRow.addView(text("›", 40, 0xFFFFFFFF, Typeface.create("sans-serif-light", Typeface.NORMAL), 0f));
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, -2);
-        rlp.topMargin = px(6);
-        left.addView(row, rlp);
+        rlp.topMargin = px(2);
+        col.addView(titleRow, rlp);
+        TextView hint = text("Left and Right to try each look  ·  OK keeps it  ·  Back keeps the old one", 14, 0xFFB6BDCB,
+                Typeface.create("sans-serif", Typeface.NORMAL), 0f);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-2, -2);
+        hlp.topMargin = px(6);
+        col.addView(hint, hlp);
+        picker.addView(col, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        lp.bottomMargin = px(36);
+        picker.setVisibility(View.GONE);
+        root.addView(picker, lp);
+    }
 
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
-        lp.leftMargin = px(72);
-        lp.topMargin = px(44);
-        content.addView(left, lp);
+    private void updatePicker() {
+        Look l = view.look();
+        pickerTags.setText("LOOK " + l.num + " OF " + Looks.count() + "  ·  " + l.tags);
+        pickerTitle.setText(two(l.num) + "  " + l.name);
+    }
 
-        LinearLayout pills = new LinearLayout(this);
-        pills.setOrientation(LinearLayout.HORIZONTAL);
-        pills.addView(pill("Inputs", this::showInputs));
-        pills.addView(pill("Wi-Fi", () -> open(new Intent(Settings.ACTION_WIFI_SETTINGS))), pillLp());
-        pills.addView(pill("Settings", () -> open(new Intent(Settings.ACTION_SETTINGS))), pillLp());
-        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
-        plp.rightMargin = px(72);
-        plp.topMargin = px(62);
-        content.addView(pills, plp);
+    private void openPicker() {
+        closeSheet();
+        closePanel();
+        pickerOpen = true;
+        pickerFrom = lookNum;
+        updatePicker();
+        picker.setAlpha(0f);
+        picker.setVisibility(View.VISIBLE);
+        picker.animate().alpha(1f).setDuration(160).start();
+    }
+
+    private void pick(int d) {
+        int n = view.look().num + d;
+        int count = Looks.count();
+        if (n < 1) n = count;
+        if (n > count) n = 1;
+        showLook(n);
+        updatePicker();
+    }
+
+    private void closePicker(boolean keep) {
+        pickerOpen = false;
+        picker.setVisibility(View.GONE);
+        if (keep) {
+            lookNum = view.look().num;
+            prefs.edit().putInt("look", lookNum).apply();
+            Log.i(Intro.TAG, "look: " + lookNum + " " + view.look().name);
+        } else if (view.look().num != pickerFrom) {
+            showLook(pickerFrom);
+        }
+    }
+
+    // ---------------------------------------------------------------- quick panel (up from the top)
+
+    private void buildPanel(FrameLayout root) {
+        panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.HORIZONTAL);
+        panel.setGravity(Gravity.CENTER);
+        panel.setPadding(px(48), px(30), px(48), px(70));
+        panel.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xF2070A12, 0xB3070A12, 0x00070A12}));
+        lookPill = pill("Look", this::openPicker);
+        panel.addView(lookPill);
+        panel.addView(pill("All apps", () -> {
+            closePanel();
+            openSheet();
+        }), pillLp());
+        panel.addView(pill("Inputs", this::showInputs), pillLp());
+        panel.addView(pill("Wi-Fi", () -> open(new Intent(Settings.ACTION_WIFI_SETTINGS))), pillLp());
+        panel.addView(pill("Settings", () -> open(new Intent(Settings.ACTION_SETTINGS))), pillLp());
+        panel.setVisibility(View.GONE);
+        root.addView(panel, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
+    }
+
+    private void openPanel() {
+        if (panelOpen) return;
+        closeSheet();
+        panelOpen = true;
+        panel.setVisibility(View.VISIBLE);
+        panel.setTranslationY(-px(40));
+        panel.setAlpha(0f);
+        panel.animate().translationY(0).alpha(1f).setDuration(200).start();
+        lookPill.requestFocus();
+    }
+
+    private void closePanel() {
+        if (!panelOpen) return;
+        panelOpen = false;
+        View f = getCurrentFocus();
+        if (f != null) f.clearFocus();
+        panel.setVisibility(View.GONE);
     }
 
     private LinearLayout.LayoutParams pillLp() {
@@ -248,67 +503,60 @@ public class HomeActivity extends Activity {
         t.setHeight(px(48));
         StateListDrawable bg = new StateListDrawable();
         bg.addState(new int[]{android.R.attr.state_focused}, round(0xFFFFFFFF, 0, 24));
-        bg.addState(new int[]{}, round(0x17FFFFFF, 0x38FFFFFF, 24));
+        bg.addState(new int[]{}, round(0x24FFFFFF, 0x40FFFFFF, 24));
         t.setBackground(bg);
         t.setFocusable(true);
         t.setClickable(true);
         t.setOnClickListener(v -> action.run());
-        t.setOnFocusChangeListener((v, has) -> {
-            if (has) slide(false);
-        });
         return t;
     }
 
-    private void buildHero() {
-        LinearLayout hero = new LinearLayout(this);
-        hero.setOrientation(LinearLayout.VERTICAL);
-        heroCat = text("", 13, 0xFFDDE2EA, Typeface.create("sans-serif-medium", Typeface.NORMAL), .24f);
-        heroName = text("", 84, 0xFFFFFFFF, Typeface.create("sans-serif-medium", Typeface.NORMAL), -.03f);
-        heroName.setIncludeFontPadding(false);
-        heroName.setSingleLine(true);
-        heroLine = text("", 19, 0xFFDDE2EA, Typeface.create("sans-serif", Typeface.NORMAL), 0f);
-        hero.addView(heroCat);
-        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
-        nlp.topMargin = px(8);
-        hero.addView(heroName, nlp);
-        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(-2, -2);
-        llp.topMargin = px(10);
-        hero.addView(heroLine, llp);
-        // Anchored by its bottom edge, about 26px above the dock.
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
-        lp.leftMargin = px(80);
-        lp.bottomMargin = px(242);
-        content.addView(hero, lp);
-    }
+    // ---------------------------------------------------------------- All apps (down from the bottom)
 
-    private void buildDock() {
-        dockRow = new LinearLayout(this);
-        dockRow.setOrientation(LinearLayout.HORIZONTAL);
-        dockRow.setGravity(Gravity.CENTER_VERTICAL);
-        dockRow.setPadding(px(18), px(16), px(18), px(16));
-        dockRow.setBackground(round(0x12FFFFFF, 0x29FFFFFF, 30));
-        dockRow.setClipChildren(false);
-        dockRow.setClipToPadding(false);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
-        lp.leftMargin = px(72);
-        lp.topMargin = px(504);
-        content.addView(dockRow, lp);
-    }
-
-    private void buildMoreRow() {
+    private void buildSheet(FrameLayout root) {
+        sheet = new FrameLayout(this);
+        sheet.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
+                new int[]{0xF7070A12, 0xE0070A12, 0x00070A12}));
+        sheet.setClipChildren(false);
+        TextView title = text("ALL APPS", 13, 0xFFC9CFDB, Typeface.create("sans-serif-medium", Typeface.NORMAL), .26f);
+        FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
+        tlp.leftMargin = px(90);
+        tlp.topMargin = px(92);
+        sheet.addView(title, tlp);
         HorizontalScrollView scroll = new HorizontalScrollView(this);
         scroll.setHorizontalScrollBarEnabled(false);
         scroll.setClipChildren(false);
         scroll.setClipToPadding(false);
         scroll.setPadding(px(90), px(16), px(72), px(24));
-        moreRow = new LinearLayout(this);
-        moreRow.setOrientation(LinearLayout.HORIZONTAL);
-        moreRow.setClipChildren(false);
-        moreRow.setClipToPadding(false);
-        scroll.addView(moreRow);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP | Gravity.START);
-        lp.topMargin = px(644);
-        content.addView(scroll, lp);
+        sheetRow = new LinearLayout(this);
+        sheetRow.setOrientation(LinearLayout.HORIZONTAL);
+        sheetRow.setClipChildren(false);
+        sheetRow.setClipToPadding(false);
+        scroll.addView(sheetRow);
+        FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
+        slp.topMargin = px(116);
+        sheet.addView(scroll, slp);
+        sheet.setVisibility(View.GONE);
+        root.addView(sheet, new FrameLayout.LayoutParams(-1, px(300), Gravity.BOTTOM));
+    }
+
+    private void openSheet() {
+        if (sheetOpen) return;
+        closePanel();
+        sheetOpen = true;
+        sheet.setVisibility(View.VISIBLE);
+        sheet.setTranslationY(px(120));
+        sheet.setAlpha(0f);
+        sheet.animate().translationY(0).alpha(1f).setDuration(220).start();
+        if (!sheetTiles.isEmpty()) sheetTiles.get(0).requestFocus();
+    }
+
+    private void closeSheet() {
+        if (!sheetOpen) return;
+        sheetOpen = false;
+        View f = getCurrentFocus();
+        if (f != null) f.clearFocus();
+        sheet.setVisibility(View.GONE);
     }
 
     // ---------------------------------------------------------------- apps
@@ -319,58 +567,50 @@ public class HomeActivity extends Activity {
         return i;
     }
 
-    /** Rebuild the dock and the second row, only when the installed apps changed (or when forced). */
+    /** Rebuild the dock apps and All apps, only when the installed apps changed (or when forced). */
     private void loadApps(boolean force) {
         Set<String> dockPkgs = new HashSet<>();
         for (String[] d : DOCK) dockPkgs.add(d[0]);
         Intent q = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
         List<ResolveInfo> found = pm.queryIntentActivities(q, 0);
-        TreeMap<String, String> others = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         Set<String> seen = new HashSet<>();
         StringBuilder sig = new StringBuilder();
+        List<ResolveInfo> otherInfos = new ArrayList<>();
         for (ResolveInfo ri : found) {
             String p = ri.activityInfo.packageName;
             if (p.equals(getPackageName()) || !seen.add(p)) continue;
             sig.append(p).append(';');
-            if (dockPkgs.contains(p)) continue;
-            others.put(ri.loadLabel(pm) + "\u0000" + p, p);
+            if (!dockPkgs.contains(p)) otherInfos.add(ri);
         }
         for (String[] d : DOCK) sig.append(d[0]).append(launchIntent(d[0]) != null ? '+' : '-');
         String signature = sig.toString();
         if (!force && signature.equals(appsSignature)) return;
         appsSignature = signature;
 
-        dockRow.removeAllViews();
-        dockTiles.clear();
+        h.apps.clear();
         for (String[] d : DOCK) {
             if (launchIntent(d[0]) == null) continue;
-            View t = tile(d[0], d[1], d[2], d[3], Color.parseColor(d[4]), false);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(158), px(92));
-            if (!dockTiles.isEmpty()) lp.leftMargin = px(18);
-            dockRow.addView(t, lp);
-            dockTiles.add(t);
-        }
-        moreRow.removeAllViews();
-        moreTiles.clear();
-        for (Map.Entry<String, String> e : others.entrySet()) {
-            String key = e.getKey();
-            String label = key.substring(0, key.indexOf('\u0000'));
-            View t = tile(e.getValue(), label, "APP", "", 0xFF8C9BB0, true);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(158), px(92));
-            if (!moreTiles.isEmpty()) lp.leftMargin = px(18);
-            moreRow.addView(t, lp);
-            moreTiles.add(t);
+            Home.App a = new Home.App(d[0], d[1], d[2], d[3], Color.parseColor(d[4]));
+            a.banner = bannerBitmap(d[0]);
+            h.apps.add(a);
         }
 
-        View target = null;
-        if (lastFocusPkg != null) {
-            for (View v : dockTiles) if (lastFocusPkg.equals(v.getTag())) target = v;
-            for (View v : moreTiles) if (lastFocusPkg.equals(v.getTag())) target = v;
+        TreeMap<String, String> others = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (ResolveInfo ri : otherInfos) others.put(ri.loadLabel(pm) + "\u0000" + ri.activityInfo.packageName,
+                ri.activityInfo.packageName);
+        sheetRow.removeAllViews();
+        sheetTiles.clear();
+        for (Map.Entry<String, String> e : others.entrySet()) {
+            String key = e.getKey();
+            View t = tile(e.getValue(), key.substring(0, key.indexOf('\u0000')));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(158), px(92));
+            if (!sheetTiles.isEmpty()) lp.leftMargin = px(18);
+            sheetRow.addView(t, lp);
+            sheetTiles.add(t);
         }
-        if (target == null && !dockTiles.isEmpty()) target = dockTiles.get(0);
-        if (target != null) {
-            final View t = target;
-            t.post(t::requestFocus);
+        if (view.look() != null) {
+            clampFocus();
+            view.refresh();
         }
     }
 
@@ -390,8 +630,22 @@ public class HomeActivity extends Activity {
         return d;
     }
 
-    private View tile(final String pkg, final String name, final String cat, final String line, int color,
-                      final boolean inMoreRow) {
+    /** The app's banner drawn into a 320 x 180 bitmap, for looks that show it. */
+    private Bitmap bannerBitmap(String pkg) {
+        Drawable d = banner(pkg);
+        if (d == null) return null;
+        try {
+            Bitmap b = Bitmap.createBitmap(320, 180, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(b);
+            d.setBounds(0, 0, 320, 180);
+            d.draw(c);
+            return b;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private View tile(final String pkg, final String name) {
         FrameLayout f = new FrameLayout(this);
         f.setTag(pkg);
         f.setFocusable(true);
@@ -424,29 +678,13 @@ public class HomeActivity extends Activity {
             col.addView(tv, tlp);
             f.addView(col, new FrameLayout.LayoutParams(-1, -1));
         }
-        final int glow = (color & 0x00FFFFFF) | ((LIVE_TV.equals(pkg) || inMoreRow ? 0x48 : 0x7A) << 24);
         f.setOnFocusChangeListener((v, has) -> {
             v.animate().scaleX(has ? 1.1f : 1f).scaleY(has ? 1.1f : 1f).setDuration(160).start();
             v.setElevation(has ? px(18) : 0);
             v.setForeground(has ? ring() : null);
-            if (has) {
-                lastFocusPkg = pkg;
-                heroCat.setText(cat);
-                heroName.setText(name);
-                heroLine.setText(line);
-                scene.setGlow(glow);
-                slide(inMoreRow);
-            }
         });
         f.setOnClickListener(v -> launch(pkg));
         return f;
-    }
-
-    /** Second row in view: the whole page slides up, the backdrop stays. */
-    private void slide(boolean down) {
-        if (down == rowTwo) return;
-        rowTwo = down;
-        content.animate().translationY(down ? -px(200) : 0).setDuration(260).start();
     }
 
     private void launch(String pkg) {
@@ -515,24 +753,12 @@ public class HomeActivity extends Activity {
         open(v);
     }
 
-    // ---------------------------------------------------------------- clock and lifecycle
-
-    private void updateClock() {
-        Calendar c = Calendar.getInstance();
-        int h = c.get(Calendar.HOUR_OF_DAY);
-        greeting.setText(h < 5 ? "GOOD NIGHT" : h < 12 ? "GOOD MORNING" : h < 17 ? "GOOD AFTERNOON"
-                : h < 22 ? "GOOD EVENING" : "GOOD NIGHT");
-        Date now = c.getTime();
-        clock.setText(new SimpleDateFormat("h:mm", Locale.ENGLISH).format(now));
-        ampm.setText(c.get(Calendar.AM_PM) == Calendar.AM ? "AM" : "PM");
-        date.setText(new SimpleDateFormat("EEEE d MMMM", Locale.ENGLISH).format(now).toUpperCase(Locale.ENGLISH));
-    }
+    // ---------------------------------------------------------------- lifecycle
 
     @Override
     protected void onResume() {
         super.onResume();
         resumed = true;
-        updateClock();
         tick = new TickReceiver(this);
         IntentFilter f = new IntentFilter(Intent.ACTION_TIME_TICK);
         f.addAction(Intent.ACTION_TIME_CHANGED);
@@ -540,6 +766,8 @@ public class HomeActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(tick, f, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(tick, f);
         loadApps(false);
+        now.start();
+        view.setActive(true);
         pausedAsleep = false;
     }
 
@@ -550,6 +778,9 @@ public class HomeActivity extends Activity {
         // Paused because the TV is going to standby, so the home screen is what it wakes up on.
         PowerManager power = (PowerManager) getSystemService(Context.POWER_SERVICE);
         pausedAsleep = power != null && !power.isInteractive();
+        view.setActive(false);
+        now.stop();
+        if (pickerOpen) closePicker(false);
         if (tick != null) {
             try {
                 unregisterReceiver(tick);
@@ -568,33 +799,26 @@ public class HomeActivity extends Activity {
 
     private void handleIntent(Intent i) {
         if (i == null) return;
-        if (Intent.ACTION_ALL_APPS.equals(i.getAction())) {
-            focusMoreRow();
+        // adb shell am start -n com.sinux.tvhome/.HomeActivity --ei look 7 [--ez keep true]
+        if (i.hasExtra("look")) {
+            showLook(i.getIntExtra("look", lookNum));
+            if (i.getBooleanExtra("keep", false)) {
+                lookNum = view.look().num;
+                prefs.edit().putInt("look", lookNum).apply();
+            }
             return;
         }
-        // Home pressed while already home: back to the first app in the dock.
-        if (resumed && i.hasCategory(Intent.CATEGORY_HOME) && !dockTiles.isEmpty()) {
-            dockTiles.get(0).requestFocus();
+        if (Intent.ACTION_ALL_APPS.equals(i.getAction())) {
+            openSheet();
+            return;
         }
-    }
-
-    private void focusMoreRow() {
-        if (!moreTiles.isEmpty()) moreTiles.get(0).requestFocus();
-    }
-
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_ALL_APPS) {
-            focusMoreRow();
-            return true;
-        }
-        return super.onKeyDown(keyCode, event);
+        // Home pressed while already home: close the panels and go back to the first app.
+        if (resumed && i.hasCategory(Intent.CATEGORY_HOME)) home();
     }
 
     @Override
     public void onBackPressed() {
-        // Home has nowhere to go back to. From the second row, Back returns to the dock.
-        if (rowTwo && !dockTiles.isEmpty()) dockTiles.get(0).requestFocus();
+        // Home has nowhere to go back to; Back is handled in dispatchKeyEvent.
     }
 
     /** Screen off and on, to arm the intro and play it when the TV wakes from standby. */
@@ -612,7 +836,7 @@ public class HomeActivity extends Activity {
         }
     }
 
-    /** Minute ticks and clock changes keep the clock and greeting current. */
+    /** Minute ticks and clock changes keep the look's clock current. */
     static final class TickReceiver extends BroadcastReceiver {
         private final HomeActivity home;
 
@@ -622,7 +846,7 @@ public class HomeActivity extends Activity {
 
         @Override
         public void onReceive(Context c, Intent i) {
-            home.updateClock();
+            home.view.invalidate();
         }
     }
 
