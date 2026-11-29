@@ -96,7 +96,7 @@ TV Home remembers the choice. A fresh install opens on **17 Now Playing**.
 
 ### Now Playing
 
-Now Playing shows whatever is playing on the TV (Spotify first), otherwise the last thing you paused. It shows the title, artist and album, the album art, how far into the track you are, and previous, play/pause and next, which you reach with the remote like any app. The light behind it takes the album art's colour. Left of the controls is the sleeve, which opens the app that's playing; with nothing playing, OK opens Spotify.
+Now Playing shows whatever is playing on the TV (Spotify first). When nothing is, it shows your last Spotify track, ready to pick up where you left off. It shows the title, artist and album, the album art, how far into the track you are, and previous, play/pause and next, which you reach with the remote like any app. The light behind it takes the album art's colour. Left of the controls is the sleeve, which opens the app that's playing. With nothing to resume, OK on Play opens Spotify, and if a player doesn't start within two seconds, OK opens it instead.
 
 It reads Android's media sessions, which needs notification access for TV Home: one adb command, in [setup step 8](#8-show-whats-playing-optional). Without it the look still works, as a music launcher that says nothing is playing.
 
@@ -325,7 +325,7 @@ flowchart LR
 - **Pre-drawn once, then moved.** The expensive parts (skylines, neon signs, film, the big type bands) are drawn into bitmaps when a look comes on and only moved or faded on each frame. They're let go when you pick another look, or when an app, the screensaver or standby covers the home screen.
 - **Moves ease over 420 ms** from the last cell to the new one; each look decides what that means (a slide, a spin, a flap, a wipe). Frames are asked for just ahead of the display's refresh, so a 30 fps look really gets 30.
 - **A safe fallback.** If a look throws or runs out of memory, the view logs it and puts Giant Type on instead, or plain black if even that fails, so the panels and apps keep working.
-- **Now Playing** listens for media sessions and picks what's playing (Spotify first), then the last thing paused. Play, pause and skip go through the session's transport controls.
+- **Now Playing** listens for media sessions and picks what's playing (Spotify first), then your last Spotify track, then anything else paused. Play, pause and skip go through the session's transport controls.
 - **The panels are ordinary views** shared by every look: the quick panel slides down from the top, All apps up from the bottom, and the picker swaps looks live behind it.
 - **Clock** updates come from `ACTION_TIME_TICK`, registered only while the screen is showing.
 - **App changes** are picked up on resume by comparing the list of launchable apps, so the looks only rebuild when something was installed or removed.

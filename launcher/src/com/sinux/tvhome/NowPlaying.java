@@ -111,32 +111,56 @@ final class NowPlaying implements MediaSessionManager.OnActiveSessionsChangedLis
     }
 
     /**
-     * The session to show: what's playing (Spotify first), else the last thing paused (Spotify
-     * first). Idle or errored sessions with no track, such as Bluetooth audio's, are skipped.
+     * The session to show: what's playing (Spotify first), else your last Spotify track, ready to
+     * resume (Spotify keeps it even once it has stopped), else anything else paused with a track.
+     * Errored sessions, such as Bluetooth audio's, are skipped.
      */
     private void choose(List<MediaController> list) {
         MediaController best = null;
         if (list != null) {
-            best = pick(list, true, true);
-            if (best == null) best = pick(list, false, true);
-            if (best == null) best = pick(list, true, false);
-            if (best == null) best = pick(list, false, false);
+            best = pick(list, true, PLAYING);
+            if (best == null) best = pick(list, false, PLAYING);
+            if (best == null) best = pick(list, true, ANY_TRACK);
+            if (best == null) best = pick(list, false, PAUSED_TRACK);
+        }
+        if (best != ctl) {
+            Log.i(Intro.TAG, "now playing: " + (best == null ? "nothing" : best.getPackageName() + " "
+                    + stateName(best.getPlaybackState())));
         }
         attach(best);
         read();
     }
 
-    private static MediaController pick(List<MediaController> list, boolean spotifyOnly, boolean playing) {
+    private static final int PLAYING = 0, ANY_TRACK = 1, PAUSED_TRACK = 2;
+
+    private static MediaController pick(List<MediaController> list, boolean spotifyOnly, int want) {
         for (MediaController c : list) {
             if (spotifyOnly && !SPOTIFY.equals(c.getPackageName())) continue;
             PlaybackState s = c.getPlaybackState();
             int st = s == null ? PlaybackState.STATE_NONE : s.getState();
-            if (playing ? st == PlaybackState.STATE_PLAYING
-                    : c.getMetadata() != null && st != PlaybackState.STATE_ERROR && st != PlaybackState.STATE_NONE) {
-                return c;
-            }
+            boolean track = c.getMetadata() != null && st != PlaybackState.STATE_ERROR;
+            boolean ok = want == PLAYING ? st == PlaybackState.STATE_PLAYING
+                    : want == ANY_TRACK ? track
+                    : track && st != PlaybackState.STATE_NONE;
+            if (ok) return c;
         }
         return null;
+    }
+
+    private static String stateName(PlaybackState s) {
+        int st = s == null ? PlaybackState.STATE_NONE : s.getState();
+        switch (st) {
+            case PlaybackState.STATE_PLAYING:
+                return "playing";
+            case PlaybackState.STATE_PAUSED:
+                return "paused";
+            case PlaybackState.STATE_STOPPED:
+                return "stopped";
+            case PlaybackState.STATE_BUFFERING:
+                return "buffering";
+            default:
+                return "state " + st;
+        }
     }
 
     private void attach(MediaController c) {

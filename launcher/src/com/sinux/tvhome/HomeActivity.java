@@ -292,10 +292,18 @@ public class HomeActivity extends Activity {
         if (target >= 0) {
             launch(h.apps.get(target).pkg);
         } else if (target == Home.SPOTIFY) {
-            launch(NowPlaying.SPOTIFY);
+            launch(h.now.active && h.now.pkg != null ? h.now.pkg : NowPlaying.SPOTIFY);
         } else if (!now.control(target)) {
             launch(NowPlaying.SPOTIFY);
         } else {
+            // Asked to play: if the player doesn't start within two seconds (a stopped Spotify
+            // can ignore it), open the app instead so OK always does something.
+            if (target == Home.PLAY && !h.now.playing) {
+                String pkg = h.now.pkg != null ? h.now.pkg : NowPlaying.SPOTIFY;
+                view.postDelayed(() -> {
+                    if (!h.now.playing && hasWindowFocus()) launch(pkg);
+                }, 2000);
+            }
             view.invalidate();
         }
     }

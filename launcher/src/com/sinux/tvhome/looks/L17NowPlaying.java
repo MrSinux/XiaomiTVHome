@@ -219,7 +219,8 @@ final class L17NowPlaying extends Look {
 
         // Top bar.
         String src = appName(h, now.pkg);
-        String from = !now.active ? "NOTHING PLAYING" : src != null ? "NOW PLAYING ON " + src : "NOW PLAYING";
+        String verb = now.playing ? "NOW PLAYING" : "PAUSED";
+        String from = !now.active ? "NOTHING PLAYING" : src != null ? verb + " ON " + src : verb;
         fill.setColor(now.active ? GREEN : 0xFF4A524E);
         c.drawCircle(77, 56, 5, fill);
         top.setColor(now.active ? 0xFF9FE8BC : 0xFF7E8A84);

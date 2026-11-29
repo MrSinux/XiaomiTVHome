@@ -63,9 +63,10 @@ the 330 KB APK. With no network permission they couldn't be downloaded anyway.
 
 **Now Playing reads media sessions, not notifications.** `MediaSessionManager` only lists sessions
 for an app with notification access, so TV Home has a notification listener that does nothing
-else; the access is one adb command. It shows what's playing (Spotify first), then the last thing
-paused, and skips idle sessions with no track (Bluetooth audio keeps one), so play and pause always
-reach a real player.
+else; the access is one adb command. It shows what's playing (Spotify first), then your last
+Spotify track (Spotify keeps it in its session after it stops, so it's ready to resume), then
+anything else paused, and skips errored sessions (Bluetooth audio keeps one). If Play doesn't start
+the player within two seconds, OK opens the app instead, so it always does something.
 
 **A blank paint is opaque.** Android scales a shader by its paint's alpha, so gradients drawn with
 a paint that started transparent came out as nothing (the first run on the TV had no Petronas
