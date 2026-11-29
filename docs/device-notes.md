@@ -77,6 +77,38 @@ TV Home itself, measured on the home screen after the handover: 52 MB PSS
 (`dumpsys meminfo com.sinux.tvhome`, about 13 MB of it graphics), against 107 MB for the Google TV home
 and its core services.
 
+TV Home 2.0, with the twenty looks, measured 10 seconds after a fresh start on each look (PSS):
+
+| Look | PSS |
+| --- | --- |
+| 20 Brutal, 03 Giant Type, 05 Aurora | 27 to 29 MB |
+| 18 Ticker, 17 Now Playing, 14 Duotone | 31 to 36 MB |
+| 12 Neon | 50 MB |
+| 06 KL Skyline | 70 MB |
+
+The first reading after an install runs higher (about 53 MB on Now Playing) until Android has
+compiled the app in the background. Switching between many looks leaves the old looks' bitmaps for
+the garbage collector, so a reading right after a tour of all twenty is higher again (80 to 90 MB).
+While an app covers the home screen, TV Home drops the look's bitmaps: 80 MB went to 51 MB with the
+Play Store in front.
+
+## Frame times on the Mali-G31
+
+From `dumpsys gfxinfo com.sinux.tvhome` over 5 to 6 seconds on each look, idle (nothing moving
+but the look's own ambient motion):
+
+| Look | Frames a second | Time to draw a frame (50th / 90th percentile) |
+| --- | --- | --- |
+| 18 Ticker | 30 | 6 / 6 ms |
+| 02 Carousel | 20 | 23 / 24 ms |
+| 14 Duotone | 20 | 15 / 19 ms |
+| 12 Neon | 20 | 16 / 16 ms |
+| 06 KL Skyline | 2 | 36 ms |
+| 17 Now Playing (nothing playing) | 0: no frames until something changes | |
+
+Frames used to be asked for exactly one frame period apart, which on a 60 Hz panel waited for the
+refresh after and gave about 20 fps for a look asking for 30; they're now asked for 10 ms early.
+
 ## Handing over Home
 
 Google TV 14 picks the Home app by intent priority, and the saved "default home" alone doesn't win:

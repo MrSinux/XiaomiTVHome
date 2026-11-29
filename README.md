@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.png">
-    <img src="docs/hero.png" width="100%" alt="Xiaomi TV Home: a calm home screen for a 1 GB Google TV. On the right, a TV shows the TV Home screen: a big clock reading 10:35 PM with Good night and the date, Inputs, Wi-Fi and Settings buttons at the top right, the word Spotify in large type over a green glow, and a glass dock of app banners: Spotify, Prime Video, HBO Max, Netflix, YouTube and Live TV.">
+    <img src="docs/hero.png" width="100%" alt="Xiaomi TV Home: a calm home screen for a 1 GB Google TV, with twenty looks to switch between on the remote. On the right, a TV shows the Aurora look: Good morning and a thin 9:33 clock top left, northern lights in green and violet over dark ridges, Spotify and its line in the middle, and frosted glass tiles for Spotify, Prime Video, HBO Max, Netflix, YouTube and Live TV.">
   </picture>
 </p>
 
@@ -10,12 +10,13 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/platform-Android%20TV%20%C2%B7%20Google%20TV-3DDC84" alt="Platform: Android TV and Google TV">
   <img src="https://img.shields.io/badge/tested%20on-Xiaomi%20TV%20A%20Pro%2032-FF6900" alt="Tested on: Xiaomi TV A Pro 32">
-  <img src="https://img.shields.io/badge/APK-30%20KB-4B4FE0" alt="APK size: 30 KB">
+  <img src="https://img.shields.io/badge/looks-20-8C88FF" alt="Looks: 20">
+  <img src="https://img.shields.io/badge/APK-330%20KB-4B4FE0" alt="APK size: 330 KB">
   <img src="https://img.shields.io/badge/root-not%20needed-0E8F5B" alt="Root: not needed">
 </p>
 
 **Xiaomi TV Home** turns a budget Xiaomi Google TV into a calm, quick TV that does what you bought it for.\
-It switches off 26 pre-installed packages (Xiaomi tracking, the ad and promo rows, Xiaomi extras and apps you don't use) without root, blocks trackers for the whole TV with AdGuard DNS, and replaces Google TV's home screen with **TV Home**: a home screen written from scratch in plain Java, about 30 KB, with no network permission.\
+It switches off 26 pre-installed packages (Xiaomi tracking, the ad and promo rows, Xiaomi extras and apps you don't use) without root, blocks trackers for the whole TV with AdGuard DNS, and replaces Google TV's home screen with **TV Home**: a home screen written from scratch in plain Java, with **twenty looks** you switch between on the remote, no network permission and about a third of the stock home's memory.\
 Built and tested on a Xiaomi TV A Pro 32 (MiTV-AXFU0, Google TV on Android 14, about 1 GB of RAM). Every change it makes can be undone.
 
 > [!NOTE]
@@ -36,7 +37,7 @@ The goal: the apps you actually use, quick to reach, with no ads, no Xiaomi trac
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.png">
-    <img src="docs/how-it-works.png" width="100%" alt="How Xiaomi TV Home works, in six steps: 1 Connect over Wi-Fi with adb connect to port 5555. 2 Sort every package: 26 off, 27 kept, 109 system untouched. 3 Debloat with no root using the disable script. 4 Block trackers with AdGuard Private DNS. 5 Install TV Home, a 30 KB APK. 6 Hand over Home: re-join Wi-Fi, then turn off the setup wizard, then the Google TV home, then reboot. Measured on the TV: free memory 349 to 432 MB, RAM in use 944 to 745 MB, home screen 107 to 52 MB (Google TV home against TV Home), undo in one command.">
+    <img src="docs/how-it-works.png" width="100%" alt="How Xiaomi TV Home works, in six steps: 1 Connect over Wi-Fi with adb connect to port 5555. 2 Sort every package: 26 off, 27 kept, 109 system untouched. 3 Debloat with no root using the disable script. 4 Block trackers with AdGuard Private DNS. 5 Install TV Home, about 330 KB with twenty looks. 6 Hand over Home: re-join Wi-Fi, then turn off the setup wizard, then the Google TV home, then reboot. Measured on the TV: free memory 349 to 432 MB, RAM in use 944 to 745 MB, home screen 107 to 35 MB (Google TV home against TV Home on Now Playing), undo in one command.">
   </picture>
 </p>
 
@@ -47,41 +48,82 @@ The goal: the apps you actually use, quick to reach, with no ads, no Xiaomi trac
 5. **Install TV Home** and try it with the remote while Google TV is still the Home app.
 6. **Hand over Home.** On Google TV 14 the Google TV home and the setup wizard both have to go off, in that order, after the Wi-Fi is moved off the setup wizard ([why](docs/device-notes.md#handing-over-home)). A reboot confirms it.
 
-## The home screen
+## Twenty looks
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="900" alt="TV Home on the TV: Good night, 10:35 PM, Saturday 28 November at the top left; Inputs, Wi-Fi and Settings buttons at the top right; a night sky with a moon over dark ridgelines and a green glow; MUSIC, Spotify and Your playlists and podcasts on the big speakers in large type; a glass dock with the Spotify banner selected, then Prime Video, HBO Max, Netflix, YouTube and Live TV; the tops of the second row (Google Play Store and Settings) peeking at the bottom; a small SINUX mark at the bottom right.">
-  <br><sub>A screenshot from the TV itself (<code>adb exec-out screencap</code>), 1280 × 720.</sub>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/looks-dark.png">
+    <img src="docs/looks.png" width="100%" alt="Twenty looks, one remote: a grid of twenty screenshots from the TV, numbered 01 to 20, each with its name and style. 01 Poster, 02 Carousel, 03 Giant Type, 04 Showroom, 05 Aurora, 06 KL Skyline, 07 Departures, 08 Dial, 09 Liquid Glass, 10 Dot Matrix, 11 Opening Credits, 12 Neon, 13 Little Room, 14 Duotone, 15 Monolith, 16 Daylight, 17 Now Playing (marked Default), 18 Ticker, 19 Film Strip and 20 Brutal. Above the grid: Menu or hold OK opens the picker, Left and Right try each look live, OK keeps it, Back keeps the old one.">
+  </picture>
 </p>
 
-TV Home borrows the parts people liked most in community TV launchers, and leaves out everything else:
+TV Home draws the whole screen itself, and it can draw it twenty ways. Each look is a full design rather than a skin: its own layout, type, motion and way of moving with the remote. The apps, the quick panel, All apps and the remote keys work the same in all of them. Every screen above is a screenshot from the TV (`adb exec-out screencap`, 1280 × 720).
 
-- **A big clock** with a greeting for the time of day and the date.
-- **The app in focus, large.** Its category, its name and one line about it sit above the dock, the way tvOS does it.
-- **A glass dock** of your main apps, in your order, using each app's own TV banner. The focused tile lifts and gets a white ring.
-- **A glow that takes the app's colour.** Move from Spotify to Prime Video and the light behind the dock fades from green to blue. It's the only motion on the screen.
-- **Everything else one press away.** Down slides the page up to a second row with every other TV app, alphabetically; Back returns to the dock.
-- **No rows of content, no ads, no account banner.** The night scene is drawn with a few Canvas paths, not a downloaded picture.
+### Switch looks with the remote
+
+1. Press **Menu**, or **hold OK** on the home screen. (Up to the buttons and **Look** does the same.)
+2. **Left** and **Right** step through the looks, live, behind the picker.
+3. **OK** keeps the one on screen. **Back** or **Menu** keeps the old one.
+
+TV Home remembers the choice. A fresh install opens on **17 Now Playing**.
+
+<p align="center">
+  <img src="docs/looks/picker.jpg" width="760" alt="The look picker on the TV: a small dark card over the Now Playing look reading Look 17 of 20, Music first, with arrows either side of 17 Now Playing, and the hint Left and Right to try each look, OK keeps it, Back keeps the old one.">
+</p>
+
+| | Look | The idea |
+| --- | --- | --- |
+| 01 | [Poster](docs/looks/01.jpg) | The app you're on as a film poster: its name in tall type over a slow push-in on rings of its colour, the other apps as small posters. |
+| 02 | [Carousel](docs/looks/02.jpg) | Big cards on a 3D ring. Left and Right spin it; the card in front catches a glint and a reflection. |
+| 03 | [Giant Type](docs/looks/03.jpg) | One giant word, the app you're on, in poster type on its own colour. Move and the whole screen swaps. |
+| 04 | [Showroom](docs/looks/04.jpg) | Each app on a lit plinth over a glossy black floor, like a car launch. The spotlight follows you along the row. |
+| 05 | [Aurora](docs/looks/05.jpg) | Northern lights drift behind frosted glass tiles, and the sky takes on the colour of the app you're on. |
+| 06 | [KL Skyline](docs/looks/06.jpg) | Kuala Lumpur, Petronas Towers and KL Tower, behind your apps, under a sky that follows the real clock from dawn to night. |
+| 07 | [Departures](docs/looks/07.jpg) | A station departure board: your apps are the destinations, and the letters flap over as you move. |
+| 08 | [Dial](docs/looks/08.jpg) | A machined hi-fi dial with your apps round the rim. Left and Right turn it a click at a time. |
+| 09 | [Liquid Glass](docs/looks/09.jpg) | Thick glass lenses over a vivid colour field. The one you're on swells up. |
+| 10 | [Dot Matrix](docs/looks/10.jpg) | Black, white and one red dot: a huge LED clock and your apps in dots, like a piece of hardware. |
+| 11 | [Opening Credits](docs/looks/11.jpg) | Letterboxed, with film grain and a slow camera drift. Each app's name fades in like a film's title card. |
+| 12 | [Neon](docs/looks/12.jpg) | A rainy wall of neon signs, one per app. The one you're on buzzes on in its colour and lights the wet floor. |
+| 13 | [Little Room](docs/looks/13.jpg) | A tiny isometric room where each app is a thing in it: speaker, box, projector, popcorn, screen, antenna. A label hops to the one you're on, and the wall clock keeps time. |
+| 14 | [Duotone](docs/looks/14.jpg) | A concert scene in two tones of the app's colour, stage lights sweeping, big bold type. Netflix turns it red, Prime blue. |
+| 15 | [Monolith](docs/looks/15.jpg) | Black and brushed titanium, like a luxury watch: the clock engraved on a slab, the apps in a fine serif with a gold mark. |
+| 16 | [Daylight](docs/looks/16.jpg) | Warm paper white with a big serif clock, like a magazine page. From 7pm to 7am it turns to dark paper on its own. |
+| 17 | [Now Playing](docs/looks/17.jpg) | **The default.** Music first: what's playing, its album art on a sleeve with a record that turns while it plays, the progress and the controls. The other apps sit underneath. |
+| 18 | [Ticker](docs/looks/18.jpg) | Big words on the move: the app you're on streams across like a market tape, and the clock's digits roll over each minute. |
+| 19 | [Film Strip](docs/looks/19.jpg) | Each app a frame on a strip of film, lit by the projector, the rest in sepia. Left and Right wind the reel. |
+| 20 | [Brutal](docs/looks/20.jpg) | Thick black rules, a huge clock and numbered blocks, with one hot orange block for the app you're on. |
+
+### Now Playing
+
+Now Playing shows whatever is playing on the TV (Spotify first), otherwise the last thing you paused. It shows the title, artist and album, the album art, how far into the track you are, and previous, play/pause and next, which you reach with the remote like any app. The light behind it takes the album art's colour. Left of the controls is the sleeve, which opens the app that's playing; with nothing playing, OK opens Spotify.
+
+It reads Android's media sessions, which needs notification access for TV Home: one adb command, in [setup step 8](#8-show-whats-playing-optional). Without it the look still works, as a music launcher that says nothing is playing.
 
 ## Features
 
 **Home screen**
+- Twenty looks, picked with the remote and remembered. Now Playing is the default.
+- Now Playing: what Spotify (or any app) is playing, with previous, play/pause and next on the remote.
 - Clock (12-hour) with Good morning / afternoon / evening / night and the date, updated every minute.
-- Inputs, Wi-Fi and Settings buttons. Inputs lists Live TV and the TV's HDMI ports (from `TvInputManager`) and tunes them through the Live TV app.
+- A quick panel with Look, All apps, Inputs, Wi-Fi and Settings. Inputs lists Live TV and the TV's HDMI ports (from `TvInputManager`) and tunes them through the Live TV app.
 - Dock of up to six apps from a table in the code; apps that aren't installed are skipped.
-- Second row with every other launchable TV app, refreshed when you install or remove one.
+- All apps: every other launchable TV app, refreshed when you install or remove one.
 - A SINUX intro, about 2.4 seconds, every time the TV is turned on: on a cold start and each time it wakes from standby, over whatever app it wakes into. It stays black until the panel has lit, so the whole mark is seen. Any key skips it; the power press that woke the TV doesn't. The same mark sits small in the corner.
 
 **Remote**
-- D-pad all the way: Up for the buttons, Down for the second row, Back to return.
-- Home while already home jumps back to the first app in the dock; coming back from an app keeps your place.
-- The remote's Apps key, where it has one, jumps to the second row.
+- D-pad all the way. Each look sets how you move through it (a row, a list, a grid, a dial or a reel); Up from the top opens the quick panel, Down from the bottom opens All apps, Back returns.
+- Menu, or holding OK, opens the look picker.
+- Home while already home jumps back to the start (the first app, or Play on Now Playing); coming back from an app keeps your place.
+- The remote's Apps key, where it has one, opens All apps.
 
 **Light**
-- About **30 KB**, plain Java on framework APIs: no Kotlin runtime, no AndroidX.
+- About **330 KB**, most of it the looks' fonts. Plain Java on framework APIs: no Kotlin runtime, no AndroidX, and no pictures besides the apps' own banners and album art.
 - **No network permission** and no background services. Nothing runs while you watch.
-- Measured on the TV: about **52 MB** in use (PSS in `dumpsys meminfo`), against 107 MB for the Google TV home it replaces.
-- Redraws only while the glow fades between apps.
+- Measured on the TV from a fresh start (PSS in `dumpsys meminfo`): about **35 MB** on Now Playing and 27 to 36 MB for most looks, up to 70 MB for KL Skyline. The Google TV home it replaces used 107 MB.
+- Each look draws only as often as it needs: still looks not at all, the moving ones at 2 to 30 frames a second, and none while an app is in front.
+- While an app, the screensaver or standby covers the home screen, the look's pre-drawn pictures are let go and rebuilt in about a tenth of a second when you come back. In one test TV Home went from 80 to 51 MB with the Play Store in front.
+- A look that fails falls back to Giant Type instead of taking the home screen down.
 
 **Debloat and privacy**
 - 26 packages off, grouped and explained, with the reason each one is safe on this TV.
@@ -192,7 +234,7 @@ adb reboot
 
 ### 7. Let the intro play over other apps (optional)
 
-TV Home plays its intro when the TV wakes onto the home screen. To have it play whichever app the TV wakes into (Spotify, Prime Video, Live TV), allow it to draw over other apps. Google TV has no switch for this in Settings, so it's one adb command:
+TV Home plays its intro when the TV wakes onto the home screen. To have it play over whichever app the TV wakes into (Spotify, Prime Video, Live TV), allow it to draw over other apps. Google TV has no switch for this in Settings, so it's one adb command:
 
 ```bash
 adb shell appops set com.sinux.tvhome SYSTEM_ALERT_WINDOW allow
@@ -201,6 +243,18 @@ adb shell appops set com.sinux.tvhome SYSTEM_ALERT_WINDOW allow
 It takes effect from the next time the screen goes off. The intro's window only exists from then until the intro ends.
 
 **Undo:** `adb shell appops set com.sinux.tvhome SYSTEM_ALERT_WINDOW default`.
+
+### 8. Show what's playing (optional)
+
+Now Playing reads what's playing from Android's media sessions, and Android only hands those to an app with notification access. Google TV has no switch for it in Settings, so it's one adb command:
+
+```bash
+adb shell cmd notification allow_listener com.sinux.tvhome/com.sinux.tvhome.MediaListener
+```
+
+TV Home's listener is empty: it doesn't read your notifications, it only unlocks the media sessions (title, artist, album, art and whether it's playing). With no network permission, none of it leaves the TV.
+
+**Undo:** `adb shell cmd notification disallow_listener com.sinux.tvhome/com.sinux.tvhome.MediaListener`.
 
 ## Build from source
 
@@ -212,7 +266,7 @@ BUILD_TOOLS=$ANDROID_HOME/build-tools/34.0.0 \
 bash launcher/build.sh
 ```
 
-`build.sh` runs aapt2 (resources), javac (against `android.jar`), d8 (dex), zipalign and apksigner, and leaves the APK in `launcher/build/home.apk` in a few seconds. The first build makes a signing key, `launcher/home.keystore`, with its password in `launcher/keystore.properties`. Both are git-ignored. **Keep both**: Android only installs an update over the app when it's signed with the same key.
+`build.sh` runs aapt2 (resources and the fonts in `launcher/assets`), javac (against `android.jar`), d8 (dex), zipalign and apksigner, and leaves the APK in `launcher/build/home.apk` in a few seconds. The first build makes a signing key, `launcher/home.keystore`, with its password in `launcher/keystore.properties`. Both are git-ignored. **Keep both**: Android only installs an update over the app when it's signed with the same key.
 
 CI builds the APK on every push with a throwaway key and keeps it as a workflow artifact.
 
@@ -222,6 +276,9 @@ CI builds the APK on every push with a throwaway key and keeps it as a workflow 
 | --- | --- | --- |
 | Language | Java (source and target 8), lambdas desugared by d8 | JDK 11+ to build |
 | UI | Android framework views and `Canvas`, no AndroidX | minSdk 26, targetSdk 34 |
+| Looks | One custom view drawing in a 1280 × 720 design space: gradients, shaders, cached bitmaps | Android 8.0+ |
+| Type | 23 subset Google Fonts from [Fontsource](https://fontsource.org), SIL Open Font License | about 230 KB in the APK |
+| Now Playing | `MediaSessionManager` and media controllers, unlocked by a `NotificationListenerService` | Android 5.0+ |
 | App list and banners | `PackageManager`: leanback launch intents, activity and app banners | Android 8.0+ |
 | Inputs | `TvInputManager` and `TvContract` passthrough channel URIs, via the TV's Live TV app | Android TV |
 | Build | aapt2, javac, d8, zipalign, apksigner; no Gradle | build-tools 34.0.0 |
@@ -232,21 +289,29 @@ CI builds the APK on every push with a throwaway key and keeps it as a workflow 
 
 ## Architecture
 
-TV Home is one activity and two custom views. It reads the installed apps from Android and draws everything itself.
+TV Home is one activity and one custom view that draws whichever look you picked. It reads the installed apps and what's playing from Android, and draws everything itself.
 
 ```mermaid
 flowchart LR
-    pc["Your computer<br/>adb over Wi-Fi"] -->|"disable · install · set Home"| tv
+    pc["Your computer<br/>adb over Wi-Fi"] -->|"disable · install · set Home · grants"| tv
 
     subgraph tv["TV: Google TV 14"]
-        home["HomeActivity<br/>clock · buttons · app name · dock · second row"]
-        scene["SceneView<br/>night ridges + app-colour glow"]
+        home["HomeActivity<br/>remote keys · quick panel · All apps · look picker"]
+        view["LookView<br/>scales 1280 × 720 · paces frames · safe fallback"]
+        looks["20 looks<br/>Look · Kit drawing helpers"]
+        state["Home<br/>apps · focus · time · now playing"]
+        np["NowPlaying"]
+        msm["MediaSessionManager<br/>Spotify and other players"]
         intro["Intro<br/>armed at screen off · plays once the panel is lit"]
         pm["PackageManager<br/>launch intents · TV banners"]
         tim["TvInputManager<br/>HDMI ports"]
+        apps["Your apps"]
         live["Live TV app"]
-        apps["Your apps<br/>Spotify · Prime Video · HBO Max · Netflix · YouTube"]
-        home --> scene
+        home --> view --> looks
+        looks -->|reads| state
+        home --> state
+        np --> state
+        msm --> np
         home --> intro
         home --> pm
         home --> tim
@@ -255,11 +320,15 @@ flowchart LR
     end
 ```
 
-- **Layout** is written in a 1280 × 720 design space and scaled by the screen width, so it matches the mockups on a 720p panel and stays sharp on 1080p and 4K.
-- **Focus** drives everything: a focused tile scales up, gets a ring and a shadow, sets the large app name and fades the glow to its colour over 450 ms.
-- **The second row** is a `HorizontalScrollView`; when it takes focus the page slides up 200 px and the backdrop stays put.
+- **A look is one class** ([`looks/`](launcher/src/com/sinux/tvhome/looks)): it draws the whole screen from `Home` (the apps, where the focus is, the time and what's playing), says how the remote moves through it as rows of targets, and how many frames a second it wants while nothing moves.
+- **One design space.** Every look is drawn in 1280 × 720 and scaled to the screen, so it matches the screenshots on a 720p panel and stays sharp on 1080p and 4K.
+- **Pre-drawn once, then moved.** The expensive parts (skylines, neon signs, film, the big type bands) are drawn into bitmaps when a look comes on and only moved or faded on each frame. They're let go when you pick another look, or when an app, the screensaver or standby covers the home screen.
+- **Moves ease over 420 ms** from the last cell to the new one; each look decides what that means (a slide, a spin, a flap, a wipe). Frames are asked for just ahead of the display's refresh, so a 30 fps look really gets 30.
+- **A safe fallback.** If a look throws or runs out of memory, the view logs it and puts Giant Type on instead, or plain black if even that fails, so the panels and apps keep working.
+- **Now Playing** listens for media sessions and picks what's playing (Spotify first), then the last thing paused. Play, pause and skip go through the session's transport controls.
+- **The panels are ordinary views** shared by every look: the quick panel slides down from the top, All apps up from the bottom, and the picker swaps looks live behind it.
 - **Clock** updates come from `ACTION_TIME_TICK`, registered only while the screen is showing.
-- **App changes** are picked up on resume by comparing the list of launchable apps, so the rows are only rebuilt when something was installed or removed.
+- **App changes** are picked up on resume by comparing the list of launchable apps, so the looks only rebuild when something was installed or removed.
 - **The intro** is armed the moment the screen goes off: black and empty, in a window of its own over every app when the TV allows it. The first picture after a wake is that black frame, not the app underneath. Once the display is back on it stays black for 0.9 s while the panel and backlight come up (they light about half a second after Android turns the screen on), then plays a 2.4 s timeline. Its clock only moves on drawn frames, at most 40 ms per frame, so a busy wake can slow it down but never skip it ahead.
 
 ## Project structure
@@ -272,18 +341,27 @@ flowchart LR
 │   ├── disable.sh, disable.ps1  # Disable a list over adb (macOS/Linux, Windows)
 │   └── restore.sh, restore.ps1  # Undo: enable the same list again
 ├── launcher/                    # TV Home
-│   ├── AndroidManifest.xml      # HOME + LEANBACK_LAUNCHER; one optional permission, for the intro
+│   ├── AndroidManifest.xml      # HOME + LEANBACK_LAUNCHER; optional: draw over apps (intro), media sessions (Now Playing)
 │   ├── src/com/sinux/tvhome/
-│   │   ├── HomeActivity.java    # Layout, dock, second row, inputs, clock, remote keys
+│   │   ├── HomeActivity.java    # Remote keys, quick panel, All apps, look picker, inputs, clock
+│   │   ├── LookView.java        # Draws the picked look, scaled; frame pacing; safe fallback
+│   │   ├── NowPlaying.java      # What's playing, and play, pause and skip
+│   │   ├── MediaListener.java   # An empty notification listener: the key to the media sessions
 │   │   ├── Intro.java           # The SINUX intro: armed at screen off, played once the panel is lit
-│   │   └── SceneView.java       # Night sky, ridgelines and the app-colour glow
+│   │   └── looks/
+│   │       ├── Look.java        # What a look is: draw, how the remote moves, frames a second
+│   │       ├── Looks.java       # The twenty, by number, and the default
+│   │       ├── Home.java        # What a look draws from: apps, focus, time, now playing
+│   │       ├── Kit.java         # Drawing helpers: gradients, glows, tiles, icons, text
+│   │       └── L01Poster.java … L20Brutal.java
+│   ├── assets/fonts/            # 23 subset Google Fonts (OFL) and their licences
 │   ├── res/                     # Theme, launcher icon and TV banner
 │   ├── build.sh                 # aapt2 → javac → d8 → zipalign → apksigner
 │   └── README.md                # Build, install, hand over Home, undo
 ├── docs/
 │   ├── device-notes.md          # The Xiaomi TV A Pro 32 in detail, and the Home handover
-│   ├── screenshots/             # From the TV
-│   └── hero, how-it-works       # README graphics (light and dark)
+│   ├── looks/                   # Every look, screenshotted on the TV
+│   └── hero, how-it-works, looks  # README graphics (light and dark)
 ├── .github/workflows/ci.yml     # Script checks and an APK build
 ├── DECISIONS.md                 # Why it is built the way it is
 └── LICENSE
@@ -296,12 +374,12 @@ The dock is a table at the top of [`HomeActivity.java`](launcher/src/com/sinux/t
 ```java
 private static final String[][] DOCK = {
         {"com.spotify.tv.android", "Spotify", "MUSIC", "Your playlists and podcasts on the big speakers", "#1ED760"},
-        {"com.amazon.amazonvideo.livingroom", "Prime Video", "STREAMING", "Films, series and live sport", "#1A98FF"},
-        // package, name, category, one line, glow colour
+        {"com.amazon.amazonvideo.livingroom", "Prime Video", "FILMS", "Films, series and live sport", "#1A98FF"},
+        // package, name, category, one line, colour
 };
 ```
 
-Reorder the rows, change the colours or add your own apps, rebuild and `adb install -r`. The Live TV package (`com.mitv.livetv` on Xiaomi) is `LIVE_TV` in the same file.
+Every look takes its words and colours from it: the name, the category (Daylight files MUSIC under Listen and ANTENNA under TV), the one line, and the colour each look lights, tints or fills with. Reorder the rows, change the colours or add your own apps, rebuild and `adb install -r`. The Live TV package (`com.mitv.livetv` on Xiaomi) is `LIVE_TV` in the same file, and the look a fresh install opens on is `DEFAULT` in [`Looks.java`](launcher/src/com/sinux/tvhome/looks/Looks.java).
 
 ## Limitations
 
@@ -309,15 +387,17 @@ Reorder the rows, change the colours or add your own apps, rebuild and `adb inst
 - **Firmware updates can switch packages back on**, and could bring the Google TV home back. Run the disable script again after an update and check Home.
 - **Google Cast from a phone** may stop working after a reboot while the setup wizard is off. Spotify Connect is separate and keeps working.
 - **The intro over other apps** needs the permission in step 7. And if Android closed TV Home in the background to free memory, that one wake has no intro; it plays again from the next screen-off.
+- **Now Playing** needs the notification access in step 8, and shows the one session that's playing; there's no queue or search. Google's screensaver still comes on after the usual idle time, even while music plays.
+- **Some looks cost more than others.** KL Skyline holds four full-screen layers (about 70 MB), Neon about 50 MB; Carousel's 3D cards take 23 ms a frame on this TV's GPU, so its idle motion runs at 20 fps.
 - **Inputs** lists the HDMI ports Android reports and tunes them through the Live TV app; it hasn't been tried on every port yet.
 - **Google Play Services stays on.** The streaming apps need it, so the TV still talks to Google.
-- **No settings screen yet.** The dock is edited in code, and updates are a rebuild plus `adb install -r`.
+- **No settings screen yet.** The look is picked on the TV, but the dock is edited in code, and updates are a rebuild plus `adb install -r`.
 
 ## What's next
 
-- A short clip of TV Home in motion, recorded on the TV.
-- Hold OK on a tile to move it.
-- A clock screensaver to replace Google's ambient mode.
+- A short clip of the looks in motion, recorded on the TV.
+- Keep Now Playing on screen while music plays, in place of Google's screensaver.
+- Reorder the dock from the TV.
 - Photo wallpapers that change with the time of day, as an optional add-on so the launcher itself keeps no network permission.
 - A signed APK on the Releases page.
 
@@ -329,7 +409,7 @@ The main design choices and their trade-offs are written up in [DECISIONS.md](DE
 
 Designed and built by **[Lohan Ramachandran](https://lohansinux.com)**.
 
-The package list and the Home handover for this model started from the community notes in [CleanYourTV](https://github.com/Gathin23/cleanyourtv) (MIT), and were checked package by package on the TV. Tracker blocking uses [AdGuard DNS](https://adguard-dns.io). The TV Home icon, banner, night scene and the graphics here are original.
+The package list and the Home handover for this model started from the community notes in [CleanYourTV](https://github.com/Gathin23/cleanyourtv) (MIT), and were checked package by package on the TV. Tracker blocking uses [AdGuard DNS](https://adguard-dns.io). The looks use Anton, Archivo Black, Cormorant Garamond, Courier Prime, Doto, Fredoka, Instrument Serif, JetBrains Mono, Jost, Manrope, Playfair Display, Space Grotesk, Space Mono, Syncopate and Tilt Neon from [Google Fonts](https://fonts.google.com), through [Fontsource](https://fontsource.org), under the SIL Open Font License ([licences](launcher/assets/fonts/LICENSES.txt)). The TV Home icon, banner, the twenty looks and the graphics here are original.
 
 ## License
 
