@@ -108,7 +108,7 @@ public class HomeActivity extends Activity {
         h = new Home(this);
 
         FrameLayout root = new FrameLayout(this);
-        view = new LookView(this, h);
+        view = new LookView(this, h, this::lookFellBack);
         root.addView(view, new FrameLayout.LayoutParams(-1, -1));
         buildSheet(root);
         buildPanel(root);
@@ -188,6 +188,13 @@ public class HomeActivity extends Activity {
         Look l = Looks.make(clampLook(n));
         view.show(l);
         clampFocus();
+        if (lookPill != null) lookPill.setText("Look  ·  " + two(l.num) + " " + l.name);
+    }
+
+    /** A look failed and the view put the safe look on: keep the focus and the Look pill in step. */
+    private void lookFellBack() {
+        clampFocus();
+        Look l = view.look();
         if (lookPill != null) lookPill.setText("Look  ·  " + two(l.num) + " " + l.name);
     }
 

@@ -9,6 +9,9 @@ public final class Looks {
     /** The look a fresh install opens on. */
     public static final int DEFAULT = 3;
 
+    /** The plainest look, put on instead of one that fails. */
+    public static final int SAFE = 3;
+
     public static int count() {
         return 16;
     }
