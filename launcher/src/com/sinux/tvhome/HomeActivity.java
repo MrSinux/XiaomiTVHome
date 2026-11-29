@@ -219,9 +219,20 @@ public class HomeActivity extends Activity {
                 }
             }
         }
+        // Nothing to come back to: start on Play if the look has one (Now Playing), else the first cell.
         if (!found) {
             br = 0;
             bc = 0;
+            for (int r = 0; r < cells.length && !found; r++) {
+                for (int c = 0; c < cells[r].length; c++) {
+                    if (cells[r][c] == Home.PLAY) {
+                        br = r;
+                        bc = c;
+                        found = true;
+                        break;
+                    }
+                }
+            }
         }
         h.row = h.prevRow = br;
         h.col = h.prevCol = Math.min(bc, Math.max(0, cells[br].length - 1));

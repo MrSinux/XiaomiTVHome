@@ -110,28 +110,33 @@ final class NowPlaying implements MediaSessionManager.OnActiveSessionsChangedLis
         choose(list);
     }
 
+    /**
+     * The session to show: what's playing (Spotify first), else the last thing paused (Spotify
+     * first). Idle or errored sessions with no track, such as Bluetooth audio's, are skipped.
+     */
     private void choose(List<MediaController> list) {
         MediaController best = null;
         if (list != null) {
-            for (MediaController c : list) {
-                if (SPOTIFY.equals(c.getPackageName())) {
-                    best = c;
-                    break;
-                }
-            }
-            if (best == null) {
-                for (MediaController c : list) {
-                    PlaybackState s = c.getPlaybackState();
-                    if (s != null && s.getState() == PlaybackState.STATE_PLAYING) {
-                        best = c;
-                        break;
-                    }
-                }
-            }
-            if (best == null && !list.isEmpty()) best = list.get(0);
+            best = pick(list, true, true);
+            if (best == null) best = pick(list, false, true);
+            if (best == null) best = pick(list, true, false);
+            if (best == null) best = pick(list, false, false);
         }
         attach(best);
         read();
+    }
+
+    private static MediaController pick(List<MediaController> list, boolean spotifyOnly, boolean playing) {
+        for (MediaController c : list) {
+            if (spotifyOnly && !SPOTIFY.equals(c.getPackageName())) continue;
+            PlaybackState s = c.getPlaybackState();
+            int st = s == null ? PlaybackState.STATE_NONE : s.getState();
+            if (playing ? st == PlaybackState.STATE_PLAYING
+                    : c.getMetadata() != null && st != PlaybackState.STATE_ERROR && st != PlaybackState.STATE_NONE) {
+                return c;
+            }
+        }
+        return null;
     }
 
     private void attach(MediaController c) {
@@ -178,9 +183,9 @@ final class NowPlaying implements MediaSessionManager.OnActiveSessionsChangedLis
         changed.run();
     }
 
-    /** Play or pause, skip on or back. False when there is no session to send it to. */
+    /** Play or pause, skip on or back. False when there is no track to send it to (open Spotify instead). */
     boolean control(int what) {
-        if (ctl == null) return false;
+        if (ctl == null || !out.active) return false;
         MediaController.TransportControls t = ctl.getTransportControls();
         if (what == Home.PREV) t.skipToPrevious();
         else if (what == Home.NEXT) t.skipToNext();

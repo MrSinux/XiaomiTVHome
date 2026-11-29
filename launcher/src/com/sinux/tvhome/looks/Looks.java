@@ -7,13 +7,13 @@ public final class Looks {
     }
 
     /** The look a fresh install opens on. */
-    public static final int DEFAULT = 3;
+    public static final int DEFAULT = 17;
 
     /** The plainest look, put on instead of one that fails. */
     public static final int SAFE = 3;
 
     public static int count() {
-        return 16;
+        return 17;
     }
 
     public static Look make(int n) {
@@ -48,6 +48,8 @@ public final class Looks {
                 return new L15Monolith();
             case 16:
                 return new L16Daylight();
+            case 17:
+                return new L17NowPlaying();
             case 3:
             default:
                 return new L03GiantType();
