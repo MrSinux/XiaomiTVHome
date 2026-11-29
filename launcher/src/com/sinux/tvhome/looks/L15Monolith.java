@@ -130,10 +130,11 @@ final class L15Monolith extends Look {
         float mid = SX + SW / 2;
         engrave(c, h.hm, mid, 304, clock, 0x2EFFFFFF);
         String d = h.dayLong.toUpperCase(Locale.ENGLISH) + " · " + h.dayNum + " " + h.month.toUpperCase(Locale.ENGLISH);
-        engrave(c, d, mid + 12 * 0.2f, 345, date, 0x00000000);
+        // Cormorant's figures hang below the line, so the date sits a little lower than the sample's.
+        engrave(c, d, mid + 12 * 0.2f, 362, date, 0x00000000);
         fill.setColor(GOLD);
-        c.drawRect(mid - 20, 378, mid + 20, 379, fill);
-        c.drawText(h.greeting.toLowerCase(Locale.ENGLISH), mid, 425, greet);
+        c.drawRect(mid - 20, 394, mid + 20, 395, fill);
+        c.drawText(h.greeting.toLowerCase(Locale.ENGLISH), mid, 441, greet);
 
         // The list: the one you're on grows, turns white and gets its gold mark.
         for (int i = 0; i < h.apps.size(); i++) {
