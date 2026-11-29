@@ -13,7 +13,7 @@ public final class Looks {
     public static final int SAFE = 3;
 
     public static int count() {
-        return 17;
+        return 20;
     }
 
     public static Look make(int n) {
@@ -50,6 +50,12 @@ public final class Looks {
                 return new L16Daylight();
             case 17:
                 return new L17NowPlaying();
+            case 18:
+                return new L18Ticker();
+            case 19:
+                return new L19FilmStrip();
+            case 20:
+                return new L20Brutal();
             case 3:
             default:
                 return new L03GiantType();
