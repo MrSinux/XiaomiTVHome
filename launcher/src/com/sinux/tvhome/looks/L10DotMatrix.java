@@ -60,7 +60,7 @@ final class L10DotMatrix extends Look {
         c.drawText(h.dateShort(), 76, 412, date);
 
         c.drawText("NOW SELECTED", 76, 488, now);
-        String[] lines = wrap(a.line.toUpperCase(Locale.ENGLISH), nowLine, 560);
+        String[] lines = Kit.wrap(a.line.toUpperCase(Locale.ENGLISH), nowLine, 560);
         for (int i = 0; i < lines.length && i < 3; i++) {
             nowLine.setAlpha(Math.round(255 * (0.3f + 0.7f * h.p)));
             c.drawText(lines[i], 76, 530 + i * 38, nowLine);
@@ -90,21 +90,5 @@ final class L10DotMatrix extends Look {
         c.drawText("ALL APPS +", 846, y - 6, more);
         c.drawText("SINUX", 1208, 676, mark);
         c.drawText("UP DOWN TO CHOOSE · OK TO OPEN", 76, 676, hint);
-    }
-
-    static String[] wrap(String s, Paint p, float max) {
-        java.util.List<String> out = new java.util.ArrayList<>();
-        StringBuilder line = new StringBuilder();
-        for (String w : s.split(" ")) {
-            String t = line.length() == 0 ? w : line + " " + w;
-            if (p.measureText(t) > max && line.length() > 0) {
-                out.add(line.toString());
-                line = new StringBuilder(w);
-            } else {
-                line = new StringBuilder(t);
-            }
-        }
-        if (line.length() > 0) out.add(line.toString());
-        return out.toArray(new String[0]);
     }
 }

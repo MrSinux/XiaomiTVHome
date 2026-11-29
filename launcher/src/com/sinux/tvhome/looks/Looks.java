@@ -10,7 +10,7 @@ public final class Looks {
     public static final int DEFAULT = 3;
 
     public static int count() {
-        return 10;
+        return 16;
     }
 
     public static Look make(int n) {
@@ -33,6 +33,18 @@ public final class Looks {
                 return new L09LiquidGlass();
             case 10:
                 return new L10DotMatrix();
+            case 11:
+                return new L11Credits();
+            case 12:
+                return new L12Neon();
+            case 13:
+                return new L13LittleRoom();
+            case 14:
+                return new L14Duotone();
+            case 15:
+                return new L15Monolith();
+            case 16:
+                return new L16Daylight();
             case 3:
             default:
                 return new L03GiantType();

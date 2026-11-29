@@ -154,6 +154,23 @@ public final class Kit {
         if (w > max && w > 0) p.setTextSize(p.getTextSize() * max / w);
     }
 
+    /** Break s into lines no wider than max, at spaces. */
+    public static String[] wrap(String s, Paint p, float max) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String w : s.split(" ")) {
+            String t = line.length() == 0 ? w : line + " " + w;
+            if (p.measureText(t) > max && line.length() > 0) {
+                out.add(line.toString());
+                line = new StringBuilder(w);
+            } else {
+                line = new StringBuilder(t);
+            }
+        }
+        if (line.length() > 0) out.add(line.toString());
+        return out.toArray(new String[0]);
+    }
+
     /** A bitmap to pre-draw into, at screen resolution, with a canvas already in design units. */
     public static Bitmap cache(float w, float h) {
         return Bitmap.createBitmap(Math.max(1, Math.round(w * S)), Math.max(1, Math.round(h * S)),
