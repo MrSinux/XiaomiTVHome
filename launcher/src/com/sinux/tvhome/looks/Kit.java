@@ -286,6 +286,66 @@ public final class Kit {
         }
     }
 
+    /** A path from absolute SVG commands: M, L, H, V, C, Q and Z (numbers separated by spaces or commas). */
+    public static Path svg(String d) {
+        Path p = new Path();
+        String[] tok = d.replace(",", " ").replaceAll("([MLHVCQZmlhvcqz])", " $1 ").trim().split("\\s+");
+        char cmd = 'M';
+        float x = 0, y = 0;
+        int i = 0;
+        while (i < tok.length) {
+            String t = tok[i];
+            if (t.length() == 1 && Character.isLetter(t.charAt(0))) {
+                cmd = t.charAt(0);
+                i++;
+                if (cmd == 'Z' || cmd == 'z') {
+                    p.close();
+                    continue;
+                }
+            }
+            switch (cmd) {
+                case 'M':
+                    x = Float.parseFloat(tok[i++]);
+                    y = Float.parseFloat(tok[i++]);
+                    p.moveTo(x, y);
+                    cmd = 'L';
+                    break;
+                case 'L':
+                    x = Float.parseFloat(tok[i++]);
+                    y = Float.parseFloat(tok[i++]);
+                    p.lineTo(x, y);
+                    break;
+                case 'H':
+                    x = Float.parseFloat(tok[i++]);
+                    p.lineTo(x, y);
+                    break;
+                case 'V':
+                    y = Float.parseFloat(tok[i++]);
+                    p.lineTo(x, y);
+                    break;
+                case 'C': {
+                    float x1 = Float.parseFloat(tok[i++]), y1 = Float.parseFloat(tok[i++]);
+                    float x2 = Float.parseFloat(tok[i++]), y2 = Float.parseFloat(tok[i++]);
+                    x = Float.parseFloat(tok[i++]);
+                    y = Float.parseFloat(tok[i++]);
+                    p.cubicTo(x1, y1, x2, y2, x, y);
+                    break;
+                }
+                case 'Q': {
+                    float x1 = Float.parseFloat(tok[i++]), y1 = Float.parseFloat(tok[i++]);
+                    x = Float.parseFloat(tok[i++]);
+                    y = Float.parseFloat(tok[i++]);
+                    p.quadTo(x1, y1, x, y);
+                    break;
+                }
+                default:
+                    i++;
+                    break;
+            }
+        }
+        return p;
+    }
+
     /** A white focus ring just outside a rounded box. */
     public static void ring(Canvas c, float x, float y, float w, float h, float r, float width, int color) {
         Paint p = stroke(color, width);
